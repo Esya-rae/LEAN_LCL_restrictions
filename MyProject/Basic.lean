@@ -119,25 +119,31 @@ def LabelingCorrectInR (LG : LabeledSimpleGraph V k) (r : ℕ∞) : Prop :=
 
 inductive SubdivVertex (V : Type u) (LG : LabeledSimpleGraph V k) where
   | old : V → SubdivVertex V LG
-  | mid : (e : LG.G.edgeSet) → Fin (LG.label e) → SubdivVertex V LG
+  | mid : (e : LG.G.edgeSet) → Fin (LG.label e) → Nat → SubdivVertex V LG
 deriving DecidableEq
 
 namespace SubdivVertex
 
 variable {V : Type u} {LG : LabeledSimpleGraph V k}
 
+
+def gadgetAdj (a b : Nat) : Bool :=
+  (a = 0 ∧ (b = 1 ∨ b = 2)) ∨ (a = 2 ∧ (b = 1 ∨ b = 4))
+  ∨ (a = 3 ∧ (b = 1 ∨ b = 4)) ∨ (a = 5 ∧ (b = 3 ∨ b = 4))
+
 def subdivAdj : SubdivVertex V LG → SubdivVertex V LG → Prop
 | old _, old _ => False
 
-| old v, mid e i =>
+| old v, mid e i j =>
   let (a, b) := e.val.out
   let l :=  LG.label e
-  (i.val = 0 ∧ v = a) ∨ (i.val + 1 = l ∧ v = b)
+  (j = 0 ∧ i.val = 0 ∧ v = a) ∨ (j = 5 ∧ i.val + 1 = l ∧ v = b)
 
-| mid e i, old v => subdivAdj (old v) (mid e i)
+| mid e i j, old v => subdivAdj (old v) (mid e i j)
 
-| mid e i, mid e' j =>
-  (e = e' ∧ (i.val + 1 = j.val ∨ j.val + 1 = i.val))
+| mid e i j, mid e' i' j' =>
+  (e = e' ∧ ((i.val + 1 = i'.val ∧ j = 5 ∧ j' = 0) ∨ (i.val = i'.val + 1 ∧ j = 0 ∧ j' = 5) ∨
+  (i.val = i'.val ∧ (gadgetAdj j j' ∨ gadgetAdj j' j))))
 
 
 def SubdivideGraph : SimpleGraph (SubdivVertex V LG) :=
@@ -145,11 +151,60 @@ def SubdivideGraph : SimpleGraph (SubdivVertex V LG) :=
   symm := by
     intro x y
     -- short proof by case analysis and use of `adj` definition
-    cases x <;> cases y <;> simp [subdivAdj]; tauto,
+    cases x
+    · cases y
+      · simp [subdivAdj]
+      · simp [subdivAdj]
+    · cases y
+      · simp [subdivAdj]
+      · simp [subdivAdj, gadgetAdj]
+        intro h h1
+        constructor
+        · tauto
+        · cases h1 with
+          | inl h2 =>
+            rcases h2 with ⟨hp, hq⟩
+            right
+            left
+            tauto
+          | inr h1 =>
+              cases h1 with
+              | inl h2 =>
+                left
+                tauto
+              | inr h2 =>
+                right
+                right
+                rcases h2 with ⟨hp, hq⟩
+                constructor
+                · tauto
+                · cases hq with
+                  | inl hq1 =>
+                    right
+                    tauto
+                  | inr hq2 =>
+                    left
+                    tauto,
   loopless := by
     intro x
     -- `adj x x` is always false by inspection of the cases above
-    cases x <;> simp [subdivAdj] }
+    cases x
+    · simp [subdivAdj]
+    simp [subdivAdj]
+    simp [gadgetAdj]
+    constructor
+    · intro h
+      constructor <;> linarith
+    · constructor
+      · intro h
+        constructor <;> linarith
+      · constructor
+        · intro h
+          constructor <;> linarith
+        · intro h
+          constructor <;> linarith
+
+}
 
 
 
