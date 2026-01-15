@@ -1,0 +1,1516 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dependency graph</title>
+  <meta name="generator" content="plasTeX" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles/theme-white.css" />
+  <link rel="stylesheet" href="styles/dep_graph.css" />
+  
+  <script type="text/x-mathjax-config">
+  
+    MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+  
+  </script>
+
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">  </script>
+
+
+<link rel="stylesheet" href="styles/extra_styles.css" />
+
+</head>
+
+<body>
+<header>
+  <a class="toc" href="index.html">Home</a>
+  <h1 id="doc_title">Dependencies</h1>
+</header>
+<div class="wrapper">
+<div class="content">
+  <div id="Legend">
+    <span id="legend_title" class="title">Legend
+    <div class="btn">
+       <div class="bar"></div>
+       <div class="bar"></div>
+       <div class="bar"></div>
+    </div></span> 
+    <dl class="legend">
+      
+      <dt>Boxes</dt><dd>definitions</dd>
+      
+      <dt>Ellipses</dt><dd>theorems and lemmas</dd>
+      
+      <dt>Blue border</dt><dd>the <em>statement</em> of this result is ready to be formalized; all prerequisites are done</dd>
+      
+      <dt>Orange border</dt><dd>the <em>statement</em> of this result is not ready to be formalized; the blueprint needs more work</dd>
+      
+      <dt>Blue background</dt><dd>the <em>proof</em> of this result is ready to be formalized; all prerequisites are done</dd>
+      
+      <dt>Green border</dt><dd>the <em>statement</em> of this result is formalized</dd>
+      
+      <dt>Green background</dt><dd>the <em>proof</em> of this result is formalized</dd>
+      
+      <dt>Dark green background</dt><dd>the <em>proof</em> of this result and all its ancestors are formalized</dd>
+      
+      <dt>Dark green border</dt><dd>this is in Mathlib</dd>
+      
+    </dl>
+  </div>
+    <div id="graph"></div>
+<div id="statements">
+
+    
+    <div class="dep-modal-container" id="def:edgeDistance_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:edgeDistance" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">3</span><span class="definition_thmtitle">Distance between a vertex and an edge</span></div>
+    <div class="thm_thmcontent"><p>   Edge distance between a vertex \(v\) and edge \((u, w)\) is equal to \(\min (d(v, u), d(v, w)) + 1\), where \(d\) is the standard distance function  </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:edgeDistance">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.edgeDistance">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:edgeLabel_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:edgeLabel" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">2</span><span class="definition_thmtitle">Label for an edge</span></div>
+    <div class="thm_thmcontent"><p>   A function that returns a correspondend edge label for two adjacent vertices  </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:edgeLabel">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.edgeLabel">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:expandGraph_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:expandGraph" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">10</span><span class="definition_thmtitle">Expanded graph</span></div>
+    <div class="thm_thmcontent"><p>    Defines a simple graph, that you get from the a simple graph by expanding every edge. Defined as a graph of SubdivVertices with subdivAdj. </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:expandGraph">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.expandGraph">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:gadgetAdj_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:gadgetAdj" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">8</span><span class="definition_thmtitle">Gadget adjacency</span></div>
+    <div class="thm_thmcontent"><p>   Defines adjacency structure for each gadget. Look at the picture (that will maybe appear at some point) &lt;|&gt; </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:gadgetAdj">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadgetAdj">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:GRBall_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:GRBall" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">13</span><span class="definition_thmtitle">GRBall</span></div>
+    <div class="thm_thmcontent"><p>    Defines a ball around a vertex \(v\), that contains all vertices and edges, such that \(xdist\) from \(v\) to them is less than \(r\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:GRBall">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.GRBall">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:is_outer_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:is_outer" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">21</span><span class="definition_thmtitle">Outer vertex</span></div>
+    <div class="thm_thmcontent"><p>    We call a SubdivVertex an outer vertex, if it is adjacent to an original vertex. Meaning a vertex, that’s origin is a vertex. </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:is_outer">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.is_outer">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:LabeledSimpleGraph_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:LabeledSimpleGraph" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">1</span><span class="definition_thmtitle">Edge Labelled Simple Graph</span></div>
+    <div class="thm_thmcontent"><p>   A simple graph \(G\) is edge labelled if there is a function label:\(E(G) \to [k]\) that assigns each edge a label. This label must be larger or equal than 1. </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:LabeledSimpleGraph">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:LabelingCorrectInR_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:LabelingCorrectInR" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">6</span><span class="definition_thmtitle">Label is correct distance r colouring</span></div>
+    <div class="thm_thmcontent"><p>   For every possible ball of distance r, the labels are unique. So it is a correct distance \(r\) colouring.  </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:LabelingCorrectInR">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.LabelingCorrectInR">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:LabelingCorrectInRBall_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:LabelingCorrectInRBall" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">5</span><span class="definition_thmtitle">Label unique in the ball</span></div>
+    <div class="thm_thmcontent"><p>   Inside of a ball labels ar pairwise different  </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:LabelingCorrectInRBall">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.LabelingCorrectInRBall">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:labelling_is_dist_2_colouring_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:labelling_is_dist_2_colouring" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">14</span><span class="definition_thmtitle">Labelling is distance 2 colouring</span></div>
+    <div class="thm_thmcontent"><p>    For every pair of vertices \(u, v\) that has distance less or equal to 2, \(l(u) \neq l(v)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:labelling_is_dist_2_colouring">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.labelling_is_dist_2_colouring">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:labelling_is_edge_consistent_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:labelling_is_edge_consistent" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">17</span><span class="definition_thmtitle">Edge-consistency</span></div>
+    <div class="thm_thmcontent"><p>    We call a labelling edge-consistent, if it is edge-consistent for each gball. </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:labelling_is_edge_consistent">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.labelling_is_edge_consistent">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:labelling_is_edge_consistent_in_gball_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:labelling_is_edge_consistent_in_gball" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">16</span><span class="definition_thmtitle">Edge-consistency in gball</span></div>
+    <div class="thm_thmcontent"><p>    For every pair of vertices in gball \(u, v\), if \(l(u) = l(v)\), then \(l(\mathcal{N}(u)) = l(\mathcal{N}(u))\). </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:labelling_is_edge_consistent_in_gball">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.labelling_is_edge_consistent_in_gball">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:labelling_of_neighbours_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:labelling_of_neighbours" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">15</span><span class="definition_thmtitle">Labelling of neighbors</span></div>
+    <div class="thm_thmcontent"><p>    Returns a set of all of the labels assigned to neighbours of vertex \(v\). Denoted as \(l(\mathcal{N}(\cdot ))\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:labelling_of_neighbours">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.labelling_of_neighbours">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:origin_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:origin" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">11</span><span class="definition_thmtitle">Origin</span></div>
+    <div class="thm_thmcontent"><p>    Defines <em>origin</em> for every SubdivVertex. So for a vertex received from a vertex it returns that vertex, otherwise it returns a corresponding edge. </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:origin">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.origin">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:origin_full_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:origin_full" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">19</span><span class="definition_thmtitle">Full origin</span></div>
+    <div class="thm_thmcontent"><p>    More detailed notation of <em>origin</em>. Now for every vertex which preimage was an edge it returns the edge, the number of the gadget in a gadget sequence and the number of this vertex inside a gadget. </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:origin_full">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.origin_full">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:origin_inc_v_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:origin_inc_v" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">20</span><span class="definition_thmtitle">A vertex is incident to the origin of the other vertex</span></div>
+    <div class="thm_thmcontent"><p>    If the origin of \(v\) is a vertex and origin of \(w\) is an edge, they are incident if \(origin(w)\) is incidnet to \(origin(v)\). </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:origin_inc_v">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.origin_inc_v">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:RBall_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:RBall" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">4</span><span class="definition_thmtitle">Ball with radius r</span></div>
+    <div class="thm_thmcontent"><p>   Is a subgraph with center in \(v\), that contains all vertices and edges that have distance to \(v\) smaller than \(r\).  </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:RBall">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.RBall">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:subdivAdj_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:subdivAdj" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">9</span><span class="definition_thmtitle">Sudivision adjacency</span></div>
+    <div class="thm_thmcontent"><p>    Defines adjacency in the explanded graph. </p>
+</div>
+
+    <a class="latex_link" href="index.html#def:subdivAdj">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.subdivAdj">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:SubdivVertex_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:SubdivVertex" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">7</span><span class="definition_thmtitle">Subdivided vertex</span></div>
+    <div class="thm_thmcontent">
+<p>Subdivided vertex is defined as: </p>
+<ul class="itemize">
+  <li><p>Every vertex \(v \in V(G)\) corresponds to a new SubdivVertex </p>
+</li>
+  <li><p>Every edge \(e \in E(G)\) corresponds to \(6 \cdot label(e)\) new SubdivVertices </p>
+</li>
+</ul>
+</div>
+
+    <a class="latex_link" href="index.html#def:SubdivVertex">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="def:xdist_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="def:xdist" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">12</span><span class="definition_thmtitle">xdist</span></div>
+    <div class="thm_thmcontent"><p>    Defines a distance for expanded graph between SubdivVertices a and b. </p>
+<ul class="itemize">
+  <li><p>If origins of both vertices are vertices, then xdist is equal to \(d(origin(a), origin(b))\). </p>
+</li>
+  <li><p>If b’s origin is an edge, then \(xdist(a, b) = edgeDistance(origin(a), origin(b).1, origin(b).2\) </p>
+</li>
+  <li><p>... </p>
+</li>
+</ul>
+</div>
+
+    <a class="latex_link" href="index.html#def:xdist">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.xdist">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:centre_in_gball_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:centre_in_gball" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">45</span><span class="lemma_thmtitle">Centre in gball</span></div>
+    <div class="thm_thmcontent"><p>    Edge-vertex \(v \in gball(v)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:centre_in_gball">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.centre_in_gball">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:dist_leq_2_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:dist_leq_2" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">33</span></div>
+    <div class="thm_thmcontent"><p>   If two vertices \(v, u\) have a common adjacent vertex \(w\), then the distance between them is less ot equal than 2. </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:dist_leq_2">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.dist_leq_2">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:dist_to_inc_edge_one_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:dist_to_inc_edge_one" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">18</span><span class="lemma_thmtitle">Distance between a vertex and its incident edge is 1</span></div>
+    <div class="thm_thmcontent"><p>    The edge distance between a vertex and its incident edge is equal to 1. </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:dist_to_inc_edge_one">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.dist_to_inc_edge_one">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:edge_v_in_gball_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:edge_v_in_gball" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">31</span><span class="lemma_thmtitle">An incident to \(v\) edge lays in a gball around \(v\)</span></div>
+    <div class="thm_thmcontent"><p>    If \(v\) is an original vertex, \(w\) is an edge-vertex, \(origin(w)\) is incodent to \(origin(v)\) and radius of gball is bigger than 1, then \(w\) is in \(gball(v)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:edge_v_in_gball">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.edge_v_in_gball">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:exist_neighbor_with_same_label_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:exist_neighbor_with_same_label" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">32</span><span class="lemma_thmtitle">Neighbour with the same level</span></div>
+    <div class="thm_thmcontent"><p>    If the labelling is edge-consistent, \(l(v_1) = l(v_2)\) and \((u_1, v_1) \in E(expand(G))\), then \(\exists u_2 \in \mathcal{N}(v)\), such that \(l(u_1) = l(u_2)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:exist_neighbor_with_same_label">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.exist_neighbor_with_same_label">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gadget_vertex_degree_is_3_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gadget_vertex_degree_is_3" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">30</span><span class="lemma_thmtitle">Edge-vertex has degree 3</span></div>
+    <div class="thm_thmcontent"><p>    Every edge vertex has degree 3. </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gadget_vertex_degree_is_3">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gadget_vertex_degree_is_3_0_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gadget_vertex_degree_is_3_0" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">29</span><span class="lemma_thmtitle">0th gadget vertex has degree 3</span></div>
+    <div class="thm_thmcontent"><p>    The zero-th vertex in a gadget has degree 3 </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gadget_vertex_degree_is_3_0">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_0">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gadget_vertex_degree_is_3_1_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gadget_vertex_degree_is_3_1" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">24</span><span class="lemma_thmtitle">1st gadget vertex has degree 3</span></div>
+    <div class="thm_thmcontent"><p>    The first vertex in a gadget has degree 3 </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gadget_vertex_degree_is_3_1">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_1">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gadget_vertex_degree_is_3_2_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gadget_vertex_degree_is_3_2" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">25</span><span class="lemma_thmtitle">2nd gadget vertex has degree 3</span></div>
+    <div class="thm_thmcontent"><p>    The second vertex in a gadget has degree 3 </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gadget_vertex_degree_is_3_2">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_2">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gadget_vertex_degree_is_3_3_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gadget_vertex_degree_is_3_3" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">26</span><span class="lemma_thmtitle">3rd gadget vertex has degree 3</span></div>
+    <div class="thm_thmcontent"><p>    The third vertex in a gadget has degree 3 </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gadget_vertex_degree_is_3_3">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_3">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gadget_vertex_degree_is_3_4_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gadget_vertex_degree_is_3_4" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">27</span><span class="lemma_thmtitle">4th gadget vertex has degree 3</span></div>
+    <div class="thm_thmcontent"><p>    The forth vertex in a gadget has degree 3 </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gadget_vertex_degree_is_3_4">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_4">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gadget_vertex_degree_is_3_5_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gadget_vertex_degree_is_3_5" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">28</span><span class="lemma_thmtitle">5th gadget vertex has degree 3</span></div>
+    <div class="thm_thmcontent"><p>    The fifth vertex in a gadget has degree 3 </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gadget_vertex_degree_is_3_5">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_5">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gneighbourhood_symmetric_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gneighbourhood_symmetric" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">43</span><span class="lemma_thmtitle">Gneighbourhood is symmetric</span></div>
+    <div class="thm_thmcontent"><p>    If \(w \in gball(v)\), then \(v \in gball(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gneighbourhood_symmetric">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gneighbourhood_symmetric_mid_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gneighbourhood_symmetric_mid" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">40</span><span class="lemma_thmtitle">Gneighborhood is symmetric for edge-vertices</span></div>
+    <div class="thm_thmcontent"><p>    If vertices \(v, w\) are edge-vertices and \(w \in gball(v)\), then \(v \in gball(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gneighbourhood_symmetric_mid">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_mid">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gneighbourhood_symmetric_mid_old_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gneighbourhood_symmetric_mid_old" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">41</span><span class="lemma_thmtitle">Gneighborhood is symmetric for edge-vertice and original</span></div>
+    <div class="thm_thmcontent"><p>    If vertex \(v\) is original, vertex \(w\) is an edge-vertex and \(w \in gball(v)\), then \(v \in gball(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gneighbourhood_symmetric_mid_old">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_mid_old">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gneighbourhood_symmetric_old_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gneighbourhood_symmetric_old" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">39</span><span class="lemma_thmtitle">Gneighborhood is symmetric for original</span></div>
+    <div class="thm_thmcontent"><p>    If vertices \(v, w\) are original and \(w \in gball(v)\), then \(v \in gball(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gneighbourhood_symmetric_old">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_old">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:gneighbourhood_symmetric_old_mid_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:gneighbourhood_symmetric_old_mid" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">42</span><span class="lemma_thmtitle">Gneighborhood is symmetric for original and edge-vertex</span></div>
+    <div class="thm_thmcontent"><p>    If vertex \(v\) is edge-vertex, vertex \(w\) is original and \(w \in gball(v)\), then \(v \in gball(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:gneighbourhood_symmetric_old_mid">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_old_mid">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:not_original_in_triangle_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:not_original_in_triangle" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">37</span><span class="lemma_thmtitle">Edge-vertex in a triangle</span></div>
+    <div class="thm_thmcontent"><p>    Let \(u\) be an edge-vertex inside the \(gball(v)\). Then there are vertices \(u_1, u_2 \in gball(v)\), that \(\{ u_1, u_2\} , \{ u_1, u_3\} , \{ u_2, u_3\}  \in E(expand(G))\). </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:not_original_in_triangle">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.not_original_in_triangle">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:origin_full_exists_of_origin_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:origin_full_exists_of_origin" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">22</span><span class="lemma_thmtitle">Full origin exists for edge-vertices</span></div>
+    <div class="thm_thmcontent"><p>    If the origin of a vertex \(v\) is an edge, then for this vertex exists a full origin. </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:origin_full_exists_of_origin">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.origin_full_exists_of_origin">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:original_is_original_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:original_is_original" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">38</span><span class="lemma_thmtitle">Original is original</span></div>
+    <div class="thm_thmcontent"><p>    For every original vertex \(v\) and edge-vertex \(w \in gball(v)\): \(l(v) \neq l(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:original_is_original">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.original_is_original">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:original_not_in_triangle_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:original_not_in_triangle" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">35</span><span class="lemma_thmtitle">Original not in triangle</span></div>
+    <div class="thm_thmcontent"><p>    Let \(v\) be an original vertex with color \(\chi (v)\) with \(\mathcal{N}(v) = \{ w_1, w_2, w_3\} \). Then in the r-gneighborhood there is no such 3-tuple of vertices \(u_1, u_2, u_2\), that \(\{ u_1, u_2\} , \{ u_1, u_3\} , \{ u_2, u_3\}  \in E(G)\) and \(\chi (u_1) = \chi (v)\). Or in other words, a vertex that is part of a triangle (cycle of length 3) cannot be labeled with the same label as an original vertex. </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:original_not_in_triangle">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.original_not_in_triangle">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:other_is_other_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:other_is_other" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">44</span><span class="lemma_thmtitle">Edge-vertex is edge-vertex</span></div>
+    <div class="thm_thmcontent"><p>    For every edge-vertex vertex \(v\) and original vertex \(w \in gball(v)\): \(l(v) \neq l(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:other_is_other">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.other_is_other">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:outer_is_outer_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:outer_is_outer" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">46</span><span class="lemma_thmtitle">Outer is outer</span></div>
+    <div class="thm_thmcontent"><p>    For every outer vertex \(v\) and inner or Original \(w \in gball(v)\): \(l(v) \neq l(w)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:outer_is_outer">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.outer_is_outer">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:same_edge_in_gball_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:same_edge_in_gball" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">36</span><span class="lemma_thmtitle">Same edge in gball</span></div>
+    <div class="thm_thmcontent"><p>    If edge-vertex \(u_1\) is in \(gball(v)\), and \(origin(u_1) = origin(u_2)\), then \(u_2 \in gball(v)\) </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:same_edge_in_gball">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.same_edge_in_gball">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:two_outer_disconnected_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:two_outer_disconnected" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">34</span><span class="lemma_thmtitle">Two outer vertices cant have the same label</span></div>
+    <div class="thm_thmcontent"><p>    Let \(v\) be an original vertex with color \(\chi (v)\). Let \(w_1, w_2, w_3\) be its neighbors. Then there is no pair of vertices \(\{ u_1, u_2\}  \in E(G)\) in the r-gneighborhood of \(v\), that \(\chi (u_1) = \chi (w_i)\) and \(\chi (u_2) = \chi (w_j)\), where \(i \neq j \text{ and } i, j \in \{ 1, 2, 3\} \). </p>
+<p>Or, in other words, there is no edge between the vertex with the same colour, as two outer vertices. </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:two_outer_disconnected">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.two_outer_disconnected">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="lemma:zero_le_edgelabel_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="lemma:zero_le_edgelabel" style="display: none">
+    <div class="thm_thmheading">
+      <span class="lemma_thmcaption">
+      Lemma
+      </span>
+      <span class="lemma_thmlabel">23</span><span class="lemma_thmtitle">Zero is less than the edge label</span></div>
+    <div class="thm_thmcontent"><p>    For every possible edge, its label is bigger than 0. </p>
+</div>
+
+    <a class="latex_link" href="index.html#lemma:zero_le_edgelabel">LaTeX</a>
+    
+    
+  <a class="lean_link lean_decl" href="https://Esya-rae.github.io/my_project/docs/find/#doc/LabeledSimpleGraph.SubdivVertex.zero_le_edgelabel">Lean</a>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+</div>
+</div> <!-- content -->
+</div> <!-- wrapper -->
+<script src="js/jquery.min.js" type="text/javascript"></script>
+
+<script src="js/d3.min.js"></script>
+<script src="js/hpcc.min.js"></script>
+<script src="js/d3-graphviz.js"></script>
+
+<script type="text/javascript">
+const graphContainer = d3.select("#graph");
+const width = graphContainer.node().clientWidth;
+const height = graphContainer.node().clientHeight;
+
+
+graphContainer.graphviz({useWorker: true})
+    .width(width)
+    .height(height)
+    .fit(true)
+    .renderDot(`strict digraph "" {	graph [bgcolor=transparent];	node [label="\N",		penwidth=1.8	];	edge [arrowhead=vee];	"def:LabelingCorrectInR"	[color=green,		fillcolor="#B0ECA3",		label=LabelingCorrectInR,		shape=box,		style=filled];	"def:labelling_is_edge_consistent"	[color=green,		fillcolor="#B0ECA3",		label=labelling_is_edge_consistent,		shape=box,		style=filled];	"lemma:outer_is_outer"	[color=green,		fillcolor="#A3D6FF",		label=outer_is_outer,		shape=ellipse,		style=filled];	"def:labelling_is_edge_consistent" -> "lemma:outer_is_outer"	[style=dashed];	"lemma:exist_neighbor_with_same_label"	[color=green,		fillcolor="#1CAC78",		label=exist_neighbor_with_same_label,		shape=ellipse,		style=filled];	"def:labelling_is_edge_consistent" -> "lemma:exist_neighbor_with_same_label"	[style=dashed];	"lemma:two_outer_disconnected"	[color=green,		fillcolor="#A3D6FF",		label=two_outer_disconnected,		shape=ellipse,		style=filled];	"def:labelling_is_edge_consistent" -> "lemma:two_outer_disconnected"	[style=dashed];	"lemma:original_not_in_triangle"	[color=green,		fillcolor="#9CEC8B",		label=original_not_in_triangle,		shape=ellipse,		style=filled];	"lemma:exist_neighbor_with_same_label" -> "lemma:original_not_in_triangle";	"lemma:not_original_in_triangle"	[color=green,		fillcolor="#9CEC8B",		label=not_original_in_triangle,		shape=ellipse,		style=filled];	"lemma:two_outer_disconnected" -> "lemma:not_original_in_triangle";	"lemma:two_outer_disconnected" -> "lemma:original_not_in_triangle";	"lemma:original_is_original"	[color=green,		fillcolor="#9CEC8B",		label=original_is_original,		shape=ellipse,		style=filled];	"lemma:not_original_in_triangle" -> "lemma:original_is_original";	"lemma:other_is_other"	[color=blue,		fillcolor="#9CEC8B",		label=other_is_other,		shape=ellipse,		style=filled];	"lemma:not_original_in_triangle" -> "lemma:other_is_other";	"lemma:original_not_in_triangle" -> "lemma:original_is_original";	"lemma:original_not_in_triangle" -> "lemma:other_is_other";	"def:labelling_of_neighbours"	[color=green,		fillcolor="#B0ECA3",		label=labelling_of_neighbours,		shape=box,		style=filled];	"def:labelling_of_neighbours" -> "lemma:not_original_in_triangle";	"def:labelling_of_neighbours" -> "lemma:original_not_in_triangle";	"def:origin_full"	[color=green,		fillcolor="#B0ECA3",		label=origin_full,		shape=box,		style=filled];	"lemma:origin_full_exists_of_origin"	[color=green,		fillcolor="#1CAC78",		label=origin_full_exists_of_origin,		shape=ellipse,		style=filled];	"def:origin_full" -> "lemma:origin_full_exists_of_origin"	[style=dashed];	"def:LabelingCorrectInRBall"	[color=green,		fillcolor="#B0ECA3",		label=LabelingCorrectInRBall,		shape=box,		style=filled];	"def:LabelingCorrectInRBall" -> "def:LabelingCorrectInR"	[style=dashed];	"def:expandGraph"	[color=green,		fillcolor="#B0ECA3",		label=expandGraph,		shape=box,		style=filled];	"def:expandGraph" -> "lemma:outer_is_outer"	[style=dashed];	"def:expandGraph" -> "lemma:exist_neighbor_with_same_label"	[style=dashed];	"def:expandGraph" -> "lemma:two_outer_disconnected"	[style=dashed];	"lemma:dist_leq_2"	[color=green,		fillcolor="#1CAC78",		label=dist_leq_2,		shape=ellipse,		style=filled];	"def:expandGraph" -> "lemma:dist_leq_2"	[style=dashed];	"lemma:gneighbourhood_symmetric_mid_old"	[color=green,		fillcolor="#A3D6FF",		label=gneighbourhood_symmetric_mid_old,		shape=ellipse,		style=filled];	"def:expandGraph" -> "lemma:gneighbourhood_symmetric_mid_old"	[style=dashed];	"lemma:same_edge_in_gball"	[color=green,		fillcolor="#A3D6FF",		label=same_edge_in_gball,		shape=ellipse,		style=filled];	"def:expandGraph" -> "lemma:same_edge_in_gball"	[style=dashed];	"lemma:centre_in_gball"	[color=green,		fillcolor="#A3D6FF",		label=centre_in_gball,		shape=ellipse,		style=filled];	"def:expandGraph" -> "lemma:centre_in_gball"	[style=dashed];	"lemma:gneighbourhood_symmetric_old"	[color=green,		fillcolor="#1CAC78",		label=gneighbourhood_symmetric_old,		shape=ellipse,		style=filled];	"def:expandGraph" -> "lemma:gneighbourhood_symmetric_old"	[style=dashed];	"lemma:gneighbourhood_symmetric_mid"	[color=green,		fillcolor="#A3D6FF",		label=gneighbourhood_symmetric_mid,		shape=ellipse,		style=filled];	"def:expandGraph" -> "lemma:gneighbourhood_symmetric_mid"	[style=dashed];	"lemma:gneighbourhood_symmetric_old_mid"	[color=green,		fillcolor="#A3D6FF",		label=gneighbourhood_symmetric_old_mid,		shape=ellipse,		style=filled];	"def:expandGraph" -> "lemma:gneighbourhood_symmetric_old_mid"	[style=dashed];	"lemma:gneighbourhood_symmetric"	[color=green,		fillcolor="#9CEC8B",		label=gneighbourhood_symmetric,		shape=ellipse,		style=filled];	"lemma:gneighbourhood_symmetric_mid_old" -> "lemma:gneighbourhood_symmetric";	"lemma:gneighbourhood_symmetric_mid" -> "lemma:gneighbourhood_symmetric";	"lemma:gneighbourhood_symmetric_old_mid" -> "lemma:gneighbourhood_symmetric";	"lemma:gneighbourhood_symmetric" -> "lemma:other_is_other";	"def:is_outer"	[color=green,		fillcolor="#B0ECA3",		label=is_outer,		shape=box,		style=filled];	"def:is_outer" -> "lemma:outer_is_outer"	[style=dashed];	"lemma:gadget_vertex_degree_is_3"	[color=green,		fillcolor="#1CAC78",		label=gadget_vertex_degree_is_3,		shape=ellipse,		style=filled];	"def:gadgetAdj"	[color=green,		fillcolor="#B0ECA3",		label=gadgetAdj,		shape=box,		style=filled];	"def:subdivAdj"	[color=green,		fillcolor="#B0ECA3",		label=subdivAdj,		shape=box,		style=filled];	"def:gadgetAdj" -> "def:subdivAdj"	[style=dashed];	"def:subdivAdj" -> "def:expandGraph"	[style=dashed];	"def:GRBall"	[color=green,		fillcolor="#B0ECA3",		label=GRBall,		shape=box,		style=filled];	"def:GRBall" -> "def:labelling_is_edge_consistent"	[style=dashed];	"def:GRBall" -> "lemma:dist_leq_2"	[style=dashed];	"def:GRBall" -> "lemma:gneighbourhood_symmetric_mid_old"	[style=dashed];	"def:GRBall" -> "lemma:same_edge_in_gball"	[style=dashed];	"def:GRBall" -> "lemma:centre_in_gball"	[style=dashed];	"def:GRBall" -> "lemma:gneighbourhood_symmetric_old"	[style=dashed];	"def:GRBall" -> "lemma:gneighbourhood_symmetric_mid"	[style=dashed];	"def:GRBall" -> "lemma:gneighbourhood_symmetric_old_mid"	[style=dashed];	"def:labelling_is_edge_consistent_in_gball"	[color=green,		fillcolor="#B0ECA3",		label=labelling_is_edge_consistent_in_gball,		shape=box,		style=filled];	"def:GRBall" -> "def:labelling_is_edge_consistent_in_gball"	[style=dashed];	"lemma:dist_to_inc_edge_one"	[color=green,		fillcolor="#A3D6FF",		label=dist_to_inc_edge_one,		shape=ellipse,		style=filled];	"def:GRBall" -> "lemma:dist_to_inc_edge_one"	[style=dashed];	"lemma:edge_v_in_gball"	[color=green,		fillcolor="#9CEC8B",		label=edge_v_in_gball,		shape=ellipse,		style=filled];	"lemma:dist_to_inc_edge_one" -> "lemma:edge_v_in_gball";	"lemma:gadget_vertex_degree_is_3_0"	[color=green,		fillcolor="#1CAC78",		label=gadget_vertex_degree_is_3_0,		shape=ellipse,		style=filled];	"lemma:gadget_vertex_degree_is_3_0" -> "lemma:gadget_vertex_degree_is_3";	"lemma:zero_le_edgelabel"	[color=green,		fillcolor="#1CAC78",		label=zero_le_edgelabel,		shape=ellipse,		style=filled];	"lemma:gadget_vertex_degree_is_3_5"	[color=green,		fillcolor="#1CAC78",		label=gadget_vertex_degree_is_3_5,		shape=ellipse,		style=filled];	"lemma:gadget_vertex_degree_is_3_5" -> "lemma:gadget_vertex_degree_is_3";	"def:LabeledSimpleGraph"	[color=green,		fillcolor="#B0ECA3",		label=LabeledSimpleGraph,		shape=box,		style=filled];	"def:LabeledSimpleGraph" -> "lemma:zero_le_edgelabel"	[style=dashed];	"def:RBall"	[color=green,		fillcolor="#B0ECA3",		label=RBall,		shape=box,		style=filled];	"def:LabeledSimpleGraph" -> "def:RBall"	[style=dashed];	"def:edgeLabel"	[color=green,		fillcolor="#B0ECA3",		label=edgeLabel,		shape=box,		style=filled];	"def:LabeledSimpleGraph" -> "def:edgeLabel"	[style=dashed];	"def:edgeDistance"	[color=green,		fillcolor="#B0ECA3",		label=edgeDistance,		shape=box,		style=filled];	"def:LabeledSimpleGraph" -> "def:edgeDistance"	[style=dashed];	"def:SubdivVertex"	[color=green,		fillcolor="#B0ECA3",		label=SubdivVertex,		shape=box,		style=filled];	"def:LabeledSimpleGraph" -> "def:SubdivVertex"	[style=dashed];	"def:RBall" -> "def:LabelingCorrectInRBall"	[style=dashed];	"def:xdist"	[color=green,		fillcolor="#B0ECA3",		label=xdist,		shape=box,		style=filled];	"def:edgeDistance" -> "def:xdist"	[style=dashed];	"def:SubdivVertex" -> "def:labelling_of_neighbours"	[style=dashed];	"def:SubdivVertex" -> "def:origin_full"	[style=dashed];	"def:SubdivVertex" -> "def:subdivAdj"	[style=dashed];	"def:SubdivVertex" -> "lemma:gadget_vertex_degree_is_3_0"	[style=dashed];	"def:SubdivVertex" -> "lemma:gadget_vertex_degree_is_3_5"	[style=dashed];	"def:origin"	[color=green,		fillcolor="#B0ECA3",		label=origin,		shape=box,		style=filled];	"def:SubdivVertex" -> "def:origin"	[style=dashed];	"lemma:gadget_vertex_degree_is_3_2"	[color=green,		fillcolor="#1CAC78",		label=gadget_vertex_degree_is_3_2,		shape=ellipse,		style=filled];	"def:SubdivVertex" -> "lemma:gadget_vertex_degree_is_3_2"	[style=dashed];	"lemma:gadget_vertex_degree_is_3_3"	[color=green,		fillcolor="#1CAC78",		label=gadget_vertex_degree_is_3_3,		shape=ellipse,		style=filled];	"def:SubdivVertex" -> "lemma:gadget_vertex_degree_is_3_3"	[style=dashed];	"lemma:gadget_vertex_degree_is_3_4"	[color=green,		fillcolor="#1CAC78",		label=gadget_vertex_degree_is_3_4,		shape=ellipse,		style=filled];	"def:SubdivVertex" -> "lemma:gadget_vertex_degree_is_3_4"	[style=dashed];	"def:labelling_is_dist_2_colouring"	[color=green,		fillcolor="#B0ECA3",		label=labelling_is_dist_2_colouring,		shape=box,		style=filled];	"def:SubdivVertex" -> "def:labelling_is_dist_2_colouring"	[style=dashed];	"def:SubdivVertex" -> "def:xdist"	[style=dashed];	"lemma:gadget_vertex_degree_is_3_1"	[color=green,		fillcolor="#1CAC78",		label=gadget_vertex_degree_is_3_1,		shape=ellipse,		style=filled];	"def:SubdivVertex" -> "lemma:gadget_vertex_degree_is_3_1"	[style=dashed];	"def:origin" -> "lemma:two_outer_disconnected"	[style=dashed];	"def:origin" -> "lemma:origin_full_exists_of_origin"	[style=dashed];	"def:origin" -> "lemma:gneighbourhood_symmetric_mid_old"	[style=dashed];	"def:origin" -> "lemma:same_edge_in_gball"	[style=dashed];	"def:origin" -> "lemma:centre_in_gball"	[style=dashed];	"def:origin" -> "lemma:gneighbourhood_symmetric_old"	[style=dashed];	"def:origin" -> "lemma:gneighbourhood_symmetric_mid"	[style=dashed];	"def:origin" -> "lemma:gneighbourhood_symmetric_old_mid"	[style=dashed];	"def:origin" -> "def:is_outer"	[style=dashed];	"def:origin" -> "lemma:gadget_vertex_degree_is_3"	[style=dashed];	"def:origin" -> "lemma:edge_v_in_gball"	[style=dashed];	"def:origin_inc_v"	[color=green,		fillcolor="#B0ECA3",		label=origin_inc_v,		shape=box,		style=filled];	"def:origin" -> "def:origin_inc_v"	[style=dashed];	"lemma:gadget_vertex_degree_is_3_2" -> "lemma:gadget_vertex_degree_is_3";	"lemma:gadget_vertex_degree_is_3_3" -> "lemma:gadget_vertex_degree_is_3";	"lemma:gadget_vertex_degree_is_3_4" -> "lemma:gadget_vertex_degree_is_3";	"def:labelling_is_dist_2_colouring" -> "lemma:outer_is_outer"	[style=dashed];	"def:labelling_is_dist_2_colouring" -> "lemma:two_outer_disconnected"	[style=dashed];	"def:xdist" -> "def:GRBall"	[style=dashed];	"lemma:gadget_vertex_degree_is_3_1" -> "lemma:gadget_vertex_degree_is_3";}`)
+    .on("end", interactive);
+
+latexLabelEscaper = function(label) {
+  return label.replace(/\./g, '\\.').replace(/:/g, '\\:')
+}
+
+clickNode = function() {
+  $("#statements div").hide()
+  var node_id = $('text', this).text();
+  $('.thm').hide();
+  $('#'+latexLabelEscaper(node_id)).show().children().show();
+}
+function interactive() {
+    $("span#legend_title").on("click", function () {
+           $(this).siblings('dl').toggle();
+        })
+
+    d3.selectAll('.node')
+        .attr('pointer-events', 'fill')
+        .on('click', function () {
+           var title = d3.select(this).selectAll('title').text().trim();
+           $('#statements > div').hide()
+           $('.thm').hide();
+           $('#'+latexLabelEscaper(title)+'_modal').show().children().show().children().show();
+           $('#statements').show()
+        });
+
+    d3.selectAll('.dep-closebtn').on('click', function() {
+        var modal =
+            d3.select(this).node().parentNode.parentNode.parentNode ;
+        d3.select(modal).style('display', 'none');
+    });
+}
+
+</script>
+
+</body>
+</html>

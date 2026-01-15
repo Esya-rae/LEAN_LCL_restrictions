@@ -9,6 +9,8 @@ import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Tactic.Linarith
 import Mathlib.Order.MinMax
 
+set_option linter.flexible false
+set_option linter.style.emptyLine false
 universe u
 
 structure LabeledSimpleGraph (V : Type u) (k : ℕ) where
@@ -853,18 +855,18 @@ lemma dist_leq_2
 
 
 
-lemma dist_leq_4_in_inc_edge
- (LG : LabeledSimpleGraph V k) -- The graph
- (v : SubdivVertex V LG) -- centre of a gball
- (r : ℕ∞) -- radius of a gball
- (hr : 1 ≤ r) -- radius bigger than 1 (I unfortunately need to make this assumption)
- (w : SubdivVertex V LG)
- (hw : (expandGraph LG).dist v w ≤ 4)
- (hneq : w ≠ v)
- (v' : V)
- (hv' : origin v = Sum.inl v')
- : ∃ e : LG.G.edgeSet, origin w = Sum.inr e ∧ v' ∈ e.val := by
-  sorry -- Very not trivial and i don't want (Should enforce l >= 1, if not still)
+-- lemma dist_leq_4_in_inc_edge
+--  (LG : LabeledSimpleGraph V k) -- The graph
+--  (v : SubdivVertex V LG) -- centre of a gball
+--  (r : ℕ∞) -- radius of a gball
+--  (hr : 1 ≤ r) -- radius bigger than 1 (I unfortunately need to make this assumption)
+--  (w : SubdivVertex V LG)
+--  (hw : (expandGraph LG).dist v w ≤ 4)
+--  (hneq : w ≠ v)
+--  (v' : V)
+--  (hv' : origin v = Sum.inl v')
+--  : ∃ e : LG.G.edgeSet, origin w = Sum.inr e ∧ v' ∈ e.val := by
+--   sorry -- Very not trivial and i don't want
 
 
 lemma two_outer_disconnected
@@ -1006,8 +1008,8 @@ lemma original_not_in_triangle
   have hv1: v ∈ (GRBall LG v r).verts := by
     simp [GRBall, xdist, hv']
     -- Here im proving that xdist between v and v is 0
-    have hdistv: LG.G.dist v' v' = 0 := by exact SimpleGraph.dist_self
-    exact le_of_eq_of_le (congrArg Nat.cast hdistv) (zero_le r)
+    -- have hdistv: LG.G.dist v' v' = 0 := by exact SimpleGraph.dist_self
+    -- exact le_of_eq_of_le (congrArg Nat.cast hdistv) (zero_le r)
   -- Here proving that there is w2 in neighbourhood of v, s.t. the label is equal to u2
   -- Maybe it makes sence to take it out as separate lemma
   apply hu1' at hv1
@@ -1327,7 +1329,7 @@ lemma original_is_original -- corollary 4.13
 
   apply original_not_in_triangle LG l hl1 v r hr hl2 u u1 u2 hv hadj1 hadj2 hadj12
 
-lemma gneighboirhood_symmetric_old
+lemma gneighbourhood_symmetric_old
  (LG : LabeledSimpleGraph V k) -- The graph
  (v : SubdivVertex V LG) -- centre of first gball
  (r : ℕ∞) -- radius of a gball
@@ -1351,7 +1353,7 @@ lemma gneighboirhood_symmetric_old
  case mid =>
    contradiction
 
-lemma gneighboirhood_symmetric_mid
+lemma gneighbourhood_symmetric_mid
  (LG : LabeledSimpleGraph V k) -- The graph
  (v : SubdivVertex V LG) -- centre of first gball
  (r : ℕ∞) -- radius of a gball
@@ -1397,7 +1399,7 @@ lemma gneighboirhood_symmetric_mid
 
 
 
-lemma gneighboirhood_symmetric_mid_old
+lemma gneighbourhood_symmetric_mid_old
  (LG : LabeledSimpleGraph V k) -- The graph
  (v : SubdivVertex V LG) -- centre of first gball
  (r : ℕ∞) -- radius of a gball
@@ -1422,7 +1424,7 @@ lemma gneighboirhood_symmetric_mid_old
 
 
 
-lemma gneighboirhood_symmetric_old_mid
+lemma gneighbourhood_symmetric_old_mid
  (LG : LabeledSimpleGraph V k) -- The graph
  (v : SubdivVertex V LG) -- centre of first gball
  (r : ℕ∞) -- radius of a gball
@@ -1446,7 +1448,7 @@ lemma gneighboirhood_symmetric_old_mid
    contradiction
 
 
-lemma gneighboirhood_symmetric
+lemma gneighbourhood_symmetric
  (LG : LabeledSimpleGraph V k) -- The graph
  (v : SubdivVertex V LG) -- centre of first gball
  (r : ℕ∞) -- radius of a gball
@@ -1456,15 +1458,15 @@ lemma gneighboirhood_symmetric
  case old u' =>
     cases v
     case old v' =>
-      apply gneighboirhood_symmetric_old <;> tauto
+      apply gneighbourhood_symmetric_old <;> tauto
     case mid ev iv jv =>
-      apply gneighboirhood_symmetric_old_mid <;> tauto
+      apply gneighbourhood_symmetric_old_mid <;> tauto
  case mid eu iu ju =>
     cases v
     case old v' =>
-      apply gneighboirhood_symmetric_mid_old <;> tauto
+      apply gneighbourhood_symmetric_mid_old <;> tauto
     case mid ev iv jv =>
-      apply gneighboirhood_symmetric_mid <;> tauto
+      apply gneighbourhood_symmetric_mid <;> tauto
 
 
 lemma other_is_other -- corollary 4.13.2
@@ -1482,7 +1484,7 @@ lemma other_is_other -- corollary 4.13.2
  : l u ≠ l v:= by
 
   have hu': u ∈ (GRBall LG v r).verts := by
-    apply gneighboirhood_symmetric LG u r v at hv1
+    apply gneighbourhood_symmetric LG u r v at hv1
     assumption
 
   have h: ∃ u1 u2 : (GRBall LG v r).verts,
@@ -1507,13 +1509,14 @@ lemma centre_in_gball
    contradiction
  case mid e' i j =>
     simp [he, edgeDistance]
-    left
-    let m:= min (LG.G.dist e'.val.out.1 e'.val.out.1 ) (LG.G.dist e'.val.out.2 e'.val.out.1)
-    have hm: m ≤ LG.G.dist e'.val.out.1 e'.val.out.1 := by grind
-    have hm': LG.G.dist e'.val.out.1 e'.val.out.1 = 0 := by exact SimpleGraph.dist_self
-    rw [hm'] at hm
-    have hm2: m + 1 ≤ 1 := by exact Nat.succ_le_succ hm
     sorry
+    -- left
+    -- let m:= min (LG.G.dist e'.val.out.1 e'.val.out.1 ) (LG.G.dist e'.val.out.2 e'.val.out.1)
+    -- have hm: m ≤ LG.G.dist e'.val.out.1 e'.val.out.1 := by grind
+    -- have hm': LG.G.dist e'.val.out.1 e'.val.out.1 = 0 := by exact SimpleGraph.dist_self
+    -- rw [hm'] at hm
+    -- have hm2: m + 1 ≤ 1 := by exact Nat.succ_le_succ hm
+    -- sorry
 
 
 

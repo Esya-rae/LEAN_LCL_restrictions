@@ -1,7 +1,544 @@
-% In this file you should put the actual content of the blueprint.
-% It will be used both by the web and the print version.
-% It should *not* include the \begin{document}
-%
-% If you want to split the blueprint content into several files then
-% the current file can be a simple sequence of \input. Otherwise It
-% can start with a \section or \chapter for instance.
+\begin{definition}[Edge Labelled Simple Graph]
+    \lean{LabeledSimpleGraph}
+    \leanok
+    \label{def:LabeledSimpleGraph}
+    A simple graph \(G\) is edge labelled if there is a function label:\(E(G) \to [k]\) that assigns each edge a label. This label must be larger or equal than 1.
+\end{definition}
+
+
+\begin{definition}[Label for an edge]
+\lean{LabeledSimpleGraph.edgeLabel}
+\leanok
+\label{def:edgeLabel}
+A function that returns a correspondend edge label for two adjacent vertices
+\uses{def:LabeledSimpleGraph}
+\end{definition}
+
+\begin{definition}[Distance between a vertex and an edge]
+\lean{LabeledSimpleGraph.edgeDistance}
+\leanok
+\label{def:edgeDistance}
+Edge distance between a vertex \(v\) and edge \((u, w)\) is equal to \(\min(d(v, u), d(v, w)) + 1\), where \(d\) is the standard distance function
+\uses{def:LabeledSimpleGraph}
+\end{definition}
+
+\begin{definition}[Ball with radius r]
+\lean{LabeledSimpleGraph.RBall}
+\leanok
+\label{def:RBall}
+Is a subgraph with center in \(v\), that contains all vertices and edges that have distance to \(v\) smaller than \(r\).
+\uses{def:LabeledSimpleGraph}
+\end{definition}
+
+\begin{definition}[Label unique in the ball]
+\lean{LabeledSimpleGraph.LabelingCorrectInRBall}
+\leanok
+\label{def:LabelingCorrectInRBall}
+Inside of a ball labels ar pairwise different
+\uses{def:RBall}
+\end{definition}
+
+\begin{definition}[Label is correct distance r colouring]
+\lean{LabeledSimpleGraph.LabelingCorrectInR}
+\leanok
+\label{def:LabelingCorrectInR}
+For every possible ball of distance r, the labels are unique. So it is a correct distance \(r\) colouring.
+\uses{def:RBall, def:LabelingCorrectInRBall}
+\end{definition}
+
+\section{Graph Expantion}
+
+In this section we will define expantion of the graph. Where each edge gets replaced by \emph{expanded edge}.
+Expanded edge \(e\) is \(label(e)\) of \emph{gadgets}, each of which consists of 6 vertices and has a predefined structure. 
+
+
+\begin{definition}[Subdivided vertex]
+\lean{LabeledSimpleGraph.SubdivVertex}
+\leanok
+\label{def:SubdivVertex}
+\uses{def:LabeledSimpleGraph}
+
+Subdivided vertex is defined as:
+\begin{itemize}
+    \item Every vertex \(v \in V(G)\) corresponds to a new SubdivVertex
+    \item Every edge \(e \in E(G)\) corresponds to \(6 \cdot label(e)\) new SubdivVertices
+\end{itemize}
+
+\end{definition}
+
+
+
+\begin{definition}[Gadget adjacency]
+\lean{LabeledSimpleGraph.SubdivVertex.gadgetAdj}
+\leanok
+\label{def:gadgetAdj}
+Defines adjacency structure for each gadget. Look at the picture (that will maybe appear at some point) <|>
+
+\end{definition}
+
+\begin{definition}[Sudivision adjacency]
+\lean{LabeledSimpleGraph.SubdivVertex.subdivAdj}
+\leanok
+\label{def:subdivAdj}
+\uses{def:gadgetAdj, def:SubdivVertex, def:LabeledSimpleGraph}
+Defines adjacency in the explanded graph. 
+
+\end{definition}
+
+\begin{definition}[Expanded graph]
+\lean{LabeledSimpleGraph.SubdivVertex.expandGraph}
+\leanok
+\label{def:expandGraph}
+\uses{def:subdivAdj, def:SubdivVertex, def:LabeledSimpleGraph}
+Defines a simple graph, that you get from the a simple graph by expanding every edge.
+Defined as a graph of SubdivVertices with subdivAdj.
+\end{definition}
+
+\begin{definition}[Origin]
+\lean{LabeledSimpleGraph.SubdivVertex.origin}
+\leanok
+\label{def:origin}
+\uses{def:SubdivVertex, def:LabeledSimpleGraph}
+Defines \emph{origin} for every SubdivVertex. So for a vertex received from a vertex it returns that vertex, otherwise it returns a corresponding edge.
+\end{definition}
+
+\begin{definition}[xdist]
+\lean{LabeledSimpleGraph.SubdivVertex.xdist}
+\leanok
+\label{def:xdist}
+\uses{def:edgeDistance, def:SubdivVertex, def:LabeledSimpleGraph}
+Defines a distance for expanded graph between SubdivVertices a and b.
+\begin{itemize}
+    \item If origins of both vertices are vertices, then xdist is equal to \(d(origin(a), origin(b))\).
+    \item If b's origin is an edge, then \(xdist(a, b) = edgeDistance(origin(a), origin(b).1, origin(b).2\)
+    \item ...
+\end{itemize}
+\end{definition}
+
+\begin{definition}[GRBall]
+\lean{LabeledSimpleGraph.SubdivVertex.GRBall}
+\leanok
+\label{def:GRBall}
+\uses{def:xdist, def:SubdivVertex, def:LabeledSimpleGraph}
+Defines a ball around a vertex \(v\), that contains all vertices and edges, such that \(xdist\) from \(v\) to them is less than \(r\)
+\end{definition}
+
+Now we will define a few properties for labelling on the vertices of expanded graph.
+
+
+
+\begin{definition}[Labelling is distance 2 colouring]
+\lean{LabeledSimpleGraph.SubdivVertex.labelling_is_dist_2_colouring}
+\leanok
+\label{def:labelling_is_dist_2_colouring}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+For every pair of vertices \(u, v\) that has distance less or equal to 2, \(l(u) \neq l(v)\)
+\end{definition}
+
+\begin{definition}[Labelling of neighbors]
+\lean{LabeledSimpleGraph.SubdivVertex.labelling_of_neighbours}
+\leanok
+\label{def:labelling_of_neighbours}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+Returns a set of all of the labels assigned to neighbours of vertex \(v\). Denoted as \(l(\mathcal{N}(\cdot))\)
+\end{definition}
+
+\begin{definition}[Edge-consistency in gball]
+\lean{LabeledSimpleGraph.SubdivVertex.labelling_is_edge_consistent_in_gball}
+\leanok
+\label{def:labelling_is_edge_consistent_in_gball}
+\uses{def:GRBall, def:LabeledSimpleGraph, def:SubdivVertex}
+For every pair of vertices in gball \(u, v\), if \(l(u) = l(v)\), then \(l(\mathcal{N}(u)) = l(\mathcal{N}(u))\).
+\end{definition}
+
+\begin{definition}[Edge-consistency]
+\lean{LabeledSimpleGraph.SubdivVertex.labelling_is_edge_consistent}
+\leanok
+\label{def:labelling_is_edge_consistent}
+\uses{def:GRBall, def:LabeledSimpleGraph, def:SubdivVertex}
+We call a labelling edge-consistent, if it is edge-consistent for each gball.
+\end{definition}
+
+
+
+\begin{lemma}[Distance between a vertex and its incident edge is 1]
+\lean{LabeledSimpleGraph.SubdivVertex.dist_to_inc_edge_one}
+\label{lemma:dist_to_inc_edge_one}
+\leanok
+\uses{def:GRBall, def:LabeledSimpleGraph, def:SubdivVertex, def:edgeDistance}
+The edge distance between a vertex and its incident edge is equal to 1.
+\end{lemma}
+\begin{proof}
+-
+\end{proof}
+
+\begin{definition}[Full origin]
+\lean{LabeledSimpleGraph.SubdivVertex.origin_full}
+\leanok
+\label{def:origin_full}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+More detailed notation of \emph{origin}. Now for every vertex which preimage was an edge it returns the edge, the number of the gadget in a gadget sequence and the number of this vertex inside a gadget.
+\end{definition}
+
+\begin{definition}[A vertex is incident to the origin of the other vertex]
+\lean{LabeledSimpleGraph.SubdivVertex.origin_inc_v}
+\leanok
+\label{def:origin_inc_v}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:origin}
+If the origin of \(v\) is a vertex and origin of \(w\) is an edge, they are incident if \(origin(w)\) is incidnet to \(origin(v)\).
+\end{definition}
+
+\begin{definition}[Outer vertex]
+\lean{LabeledSimpleGraph.SubdivVertex.is_outer}
+\leanok
+\label{def:is_outer}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:origin}
+We call a SubdivVertex an outer vertex, if it is adjacent to an original vertex. Meaning a vertex, that's origin is a vertex.
+\end{definition}
+
+
+
+\begin{lemma}[Full origin exists for edge-vertices]
+\lean{LabeledSimpleGraph.SubdivVertex.origin_full_exists_of_origin}
+\leanok
+\label{lemma:origin_full_exists_of_origin}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:origin, def:origin_full}
+If the origin of a vertex \(v\) is an edge, then for this vertex exists a full origin.
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial
+\end{proof}
+
+\begin{lemma}[Zero is less than the edge label]
+\lean{LabeledSimpleGraph.SubdivVertex.zero_le_edgelabel}
+\leanok
+\label{lemma:zero_le_edgelabel}
+\uses{def:LabeledSimpleGraph}
+For every possible edge, its label is bigger than 0.
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial
+\end{proof}
+
+\begin{lemma}[1st gadget vertex has degree 3]
+\lean{LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_1}
+\leanok
+\label{lemma:gadget_vertex_degree_is_3_1}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+The first vertex in a gadget has degree 3
+
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial from the picture
+\end{proof}
+
+
+\begin{lemma}[2nd gadget vertex has degree 3]
+\lean{LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_2}
+\leanok
+\label{lemma:gadget_vertex_degree_is_3_2}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+The second vertex in a gadget has degree 3
+
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial from the picture
+\end{proof}
+
+\begin{lemma}[3rd gadget vertex has degree 3]
+\lean{LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_3}
+\leanok
+\label{lemma:gadget_vertex_degree_is_3_3}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+The third vertex in a gadget has degree 3
+
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial from the picture
+\end{proof}
+\begin{lemma}[4th gadget vertex has degree 3]
+\lean{LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_4}
+\leanok
+\label{lemma:gadget_vertex_degree_is_3_4}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+The forth vertex in a gadget has degree 3
+
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial from the picture
+\end{proof}
+\begin{lemma}[5th gadget vertex has degree 3]
+\lean{LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_5}
+\leanok
+\label{lemma:gadget_vertex_degree_is_3_5}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+The fifth vertex in a gadget has degree 3
+
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial from the picture
+\end{proof}
+
+\begin{lemma}[0th gadget vertex has degree 3]
+\lean{LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3_0}
+\leanok
+\label{lemma:gadget_vertex_degree_is_3_0}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex}
+The zero-th vertex in a gadget has degree 3
+
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial from the picture
+\end{proof}
+
+
+
+
+\begin{lemma}[Edge-vertex has degree 3]
+\lean{LabeledSimpleGraph.SubdivVertex.gadget_vertex_degree_is_3}
+\leanok
+\label{lemma:gadget_vertex_degree_is_3}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:origin}
+Every edge vertex has degree 3.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lemma:gadget_vertex_degree_is_3_0, lemma:gadget_vertex_degree_is_3_1, lemma:gadget_vertex_degree_is_3_2, lemma:gadget_vertex_degree_is_3_3, lemma:gadget_vertex_degree_is_3_4, lemma:gadget_vertex_degree_is_3_5}
+Trivial
+\end{proof}
+
+\begin{lemma}[An incident to \(v\) edge lays in a gball around \(v\)]
+\lean{LabeledSimpleGraph.SubdivVertex.edge_v_in_gball}
+\leanok
+\label{lemma:edge_v_in_gball}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:origin}
+If \(v\) is an original vertex, \(w\) is an edge-vertex, \(origin(w)\) is incodent to \(origin(v)\) and radius of gball is bigger than 1, then \(w\) is in \(gball(v)\)
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{def:edgeDistance, lemma:dist_to_inc_edge_one, def:xdist}
+As edge-distance to an incident edge is 1, then by definition of \(xdist(v, w) = 1\). Thus, it is included in gball.
+\end{proof}
+
+\begin{lemma}[Neighbour with the same level]
+\lean{LabeledSimpleGraph.SubdivVertex.exist_neighbor_with_same_label}
+\leanok
+\label{lemma:exist_neighbor_with_same_label}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:labelling_is_edge_consistent, def:expandGraph}
+If the labelling is edge-consistent, \(l(v_1) = l(v_2)\) and \((u_1, v_1) \in E(expand(G))\), then \(\exists u_2 \in \mathcal{N}(v)\), such that \(l(u_1) = l(u_2)\)
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial from definition of edge-consistency.
+\end{proof}
+
+\begin{lemma}
+\lean{LabeledSimpleGraph.SubdivVertex.dist_leq_2}
+\leanok
+\label{lemma:dist_leq_2}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph}
+If two vertices \(v, u\) have a common adjacent vertex \(w\), then the distance between them is less ot equal than 2.
+\end{lemma}
+\begin{proof}
+\leanok
+Trivial
+\end{proof}
+
+
+
+\begin{lemma}[Two outer vertices cant have the same label]
+\lean{LabeledSimpleGraph.SubdivVertex.two_outer_disconnected}
+\leanok
+\label{lemma:two_outer_disconnected}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin}
+    Let \(v\) be an original vertex with color \(\chi(v)\). Let \(w_1, w_2, w_3\) be its neighbors. 
+    Then there is no pair of vertices \(\{u_1, u_2\} \in E(G)\) in the r-gneighborhood of \(v\), 
+    that \(\chi(u_1) = \chi(w_i)\) and \(\chi(u_2) = \chi(w_j)\), 
+    where \(i \neq j \text{ and } i, j \in \{1, 2, 3\}\). 
+    
+    Or, in other words, there is no edge between the vertex with the same colour, as two outer vertices.
+\end{lemma}
+\begin{proof}
+Sorry
+\end{proof}
+
+\begin{lemma}[Original not in triangle]
+\lean{LabeledSimpleGraph.SubdivVertex.original_not_in_triangle}
+\leanok
+\label{lemma:original_not_in_triangle}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin}
+ Let \(v\) be an original vertex with color \(\chi(v)\) with \(\mathcal{N}(v) = \{w_1, w_2, w_3\}\). Then in the r-gneighborhood 
+there is no such 3-tuple of vertices \(u_1, u_2, u_2\), that \(\{u_1, u_2\}, \{u_1, u_3\}, \{u_2, u_3\} \in E(G)\) 
+and \(\chi(u_1) = \chi(v)\). Or in other words, a vertex that is part of a triangle (cycle of length 3) 
+cannot be labeled with the same label as an original vertex.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lemma:two_outer_disconnected, def:labelling_of_neighbours, lemma:exist_neighbor_with_same_label}
+Assume by contradiction that such a 3-tuple exists. 
+Then edge-consistency \(\chi(u_2) \in \chi(\mathcal{N}(v))\) and \(\chi(u_3) \in \chi(\mathcal{N}(v))\). 
+    
+    W.l.o.g assume \(\chi(u_2) = \chi(w_2)\) and \(\chi(u_3) = \chi(w_3)\). However, \(\{u_2, u_3\} \in E(G)\)  by Lemma "Neighbour with the sma label" exists a vertex \(u \in \mathcal{N}(w_2)\) 
+    such that \(\chi(u) = \chi(w_3)\), which contradicts Lemma "Two outer disconnected"
+    Thus, this 3-tuple doesn't exist. 
+\end{proof}
+
+\begin{lemma}[Same edge in gball]
+\lean{LabeledSimpleGraph.SubdivVertex.same_edge_in_gball}
+\leanok
+\label{lemma:same_edge_in_gball}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+If edge-vertex \(u_1\) is in \(gball(v)\), and \(origin(u_1) = origin(u_2)\), then \(u_2 \in gball(v)\)
+\end{lemma}
+\begin{proof}
+\uses{xdist}
+Trivial from the definition of xdist and gball.
+
+\end{proof}
+
+\begin{lemma}[Edge-vertex in a triangle]
+\lean{LabeledSimpleGraph.SubdivVertex.not_original_in_triangle}
+\leanok
+\label{lemma:not_original_in_triangle}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin}
+ Let \(u\) be an  edge-vertex  inside the \(gball(v)\). Then there are vertices \(u_1, u_2 \in gball(v)\), that \(\{u_1, u_2\}, \{u_1, u_3\}, \{u_2, u_3\} \in E(expand(G))\).
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lemma:two_outer_disconnected, def:labelling_of_neighbours}
+Trivial from gadget strtucture.
+\end{proof}
+
+\begin{lemma}[Original is original]
+\lean{LabeledSimpleGraph.SubdivVertex.original_is_original}
+\leanok
+\label{lemma:original_is_original}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin}
+For every original vertex \(v\) and edge-vertex \(w \in gball(v)\): \(l(v) \neq l(w)\)
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lemma:not_original_in_triangle, lemma:original_not_in_triangle}
+As every inner and outer vertices is a part of a triangle.
+\end{proof}
+
+\begin{lemma}[Gneighborhood is symmetric for original]
+\lean{LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_old}
+\leanok
+\label{lemma:gneighbourhood_symmetric_old}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+If vertices \(v, w\) are original and \(w \in gball(v)\), then \(v \in gball(w)\)
+
+\end{lemma}
+\begin{proof}
+\uses{def:xdist}
+\leanok
+Trivially follows from the definition of xdist.
+
+\end{proof}
+
+\begin{lemma}[Gneighborhood is symmetric for edge-vertices]
+\lean{LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_mid}
+\leanok
+\label{lemma:gneighbourhood_symmetric_mid}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+If vertices \(v, w\) are edge-vertices and \(w \in gball(v)\), then \(v \in gball(w)\)
+
+\end{lemma}
+\begin{proof}
+\uses{def:xdist}
+
+Who knows
+
+\end{proof}
+
+
+\begin{lemma}[Gneighborhood is symmetric for edge-vertice and original]
+\lean{LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_mid_old}
+\leanok
+\label{lemma:gneighbourhood_symmetric_mid_old}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+If vertex \(v\) is original, vertex \(w\) is an edge-vertex and \(w \in gball(v)\), then \(v \in gball(w)\)
+
+\end{lemma}
+\begin{proof}
+\uses{def:xdist}
+
+Who knows
+
+\end{proof}
+
+\begin{lemma}[Gneighborhood is symmetric for original and edge-vertex]
+\lean{LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric_old_mid}
+\leanok
+\label{lemma:gneighbourhood_symmetric_old_mid}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+If vertex \(v\) is edge-vertex, vertex \(w\) is original and \(w \in gball(v)\), then \(v \in gball(w)\)
+
+\end{lemma}
+\begin{proof}
+\uses{def:xdist}
+
+Who knows
+
+\end{proof}
+
+\begin{lemma}[Gneighbourhood is symmetric]
+\lean{LabeledSimpleGraph.SubdivVertex.gneighbourhood_symmetric}
+\leanok
+\label{lemma:gneighbourhood_symmetric}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+If \(w \in gball(v)\), then \(v \in gball(w)\)
+
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lemma:lemma:gneighbourhood_symmetric_old, lemma:gneighbourhood_symmetric_mid, lemma:gneighbourhood_symmetric_old_mid, lemma:gneighbourhood_symmetric_mid_old}
+
+Trivially follows from case analysis
+
+\end{proof}
+
+\begin{lemma}[Edge-vertex is edge-vertex]
+\lean{LabeledSimpleGraph.SubdivVertex.other_is_other}
+\label{lemma:other_is_other}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin}
+For every edge-vertex vertex \(v\) and original vertex \(w \in gball(v)\): \(l(v) \neq l(w)\)
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lemma:not_original_in_triangle, lemma:original_not_in_triangle, lemma:gneighbourhood_symmetric}
+Follows from the symmetry of gneighbourhood and the fact that edge-vertices are in triangles but original vertices are not.
+\end{proof}
+
+\begin{lemma}[Centre in gball]
+\lean{LabeledSimpleGraph.SubdivVertex.centre_in_gball}
+\leanok
+\label{lemma:centre_in_gball}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+Edge-vertex \(v \in gball(v)\)
+
+\end{lemma}
+\begin{proof}
+\uses{xdist, edgeDistance}
+Who knows
+\end{proof}
+
+\begin{lemma}[Outer is outer]
+\lean{LabeledSimpleGraph.SubdivVertex.outer_is_outer}
+\label{lemma:outer_is_outer}
+\leanok
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin, def:is_outer}
+For every outer vertex \(v\) and inner or Original \(w \in gball(v)\): \(l(v) \neq l(w)\)
+\end{lemma}
+\begin{proof}
+Who knows
+\end{proof}
