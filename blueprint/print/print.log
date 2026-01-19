@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.14)  15 JAN 2026 17:31
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.14)  16 JAN 2026 18:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -370,7 +370,11 @@ LaTeX Font Info:    Redeclaring font encoding TS1 on input line 47.
 ex))) (./macros/common.tex
 \c@theorem=\count317
 ) (./macros/print.tex)
-(/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.aux)
+(/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.aux
+
+LaTeX Warning: Label `lemma:centre_in_gball' multiply defined.
+
+)
 \openout1 = `print.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 30.
@@ -689,43 +693,30 @@ LaTeX Font Info:    Font shape `TU/latinmodern-math.otf(3)/m/n' will be
 
 [2]
 
-LaTeX Warning: Reference `xdist' on page 3 undefined on input line 402.
-
-
-
 [3]
 
-LaTeX Warning: Reference `lemma:lemma:gneighbourhood_symmetric_old' on page 4 u
-ndefined on input line 504.
+[4])
 
-
-LaTeX Warning: Reference `xdist' on page 4 undefined on input line 531.
-
-
-LaTeX Warning: Reference `edgeDistance' on page 4 undefined on input line 531.
-
-)
-
-[4] (/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.aux)
+[5] (/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
 
 
-LaTeX Warning: There were undefined references.
+LaTeX Warning: There were multiply-defined labels.
 
 Package rerunfilecheck Info: File `print.out' has not changed.
 (rerunfilecheck)             Checksum: 57968B54E88C8C72902F4FD42F0AD43E;123.
  ) 
 Here is how much of TeX's memory you used:
- 16757 strings out of 473832
- 309290 string characters out of 5729481
+ 16755 strings out of 473832
+ 309252 string characters out of 5729481
  913329 words of memory out of 5000000
- 39622 multiletter control sequences out of 15000+600000
+ 39620 multiletter control sequences out of 15000+600000
  564200 words of font info for 84 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 90i,6n,107p,542b,477s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 90i,6n,107p,542b,479s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
 Output written on /Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print
-/print.pdf (5 pages).
+/print.pdf (6 pages).

@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1768491109.42023 "print.tex" "/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.pdf" "print" 1768491110.24283 0
-  "/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.aux" 1768491110.16576 4308 95a419da3eef7188088c1ca6d11cd7ca "pdflatex"
-  "/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.out" 1768491110.16732 123 57968b54e88c8c72902f4fd42f0ad43e "pdflatex"
+["pdflatex"] 1768580568.76575 "print.tex" "/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.pdf" "print" 1768580569.69209 0
+  "/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.aux" 1768580569.59128 4469 4a1c015d3303e15563db2cbd3e4f563a "pdflatex"
+  "/Users/raevska1/Desktop/lcl_formal/my_project/blueprint/print/print.out" 1768580569.59935 123 57968b54e88c8c72902f4fd42f0ad43e "pdflatex"
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/adobe/zapfding/pzdr.tfm" 1136768653 1528 f853c4d1b4e0550255e02831fdc8496f ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm" 1246382020 916 f87d7c45f9c908e672703b83b72241a3 ""
@@ -83,7 +83,7 @@
   "/usr/local/texlive/2025/texmf-dist/web2c/texmf.cnf" 1739380943 42148 61becc7c670cd061bb319c643c27fdd4 ""
   "/usr/local/texlive/2025/texmf-var/web2c/xetex/xelatex.fmt" 1768399029 5639817 fb8c73aa8a274e69c97979bd8ce05a6e ""
   "/usr/local/texlive/2025/texmf.cnf" 1741450484 577 418a7058ec8e006d8704f60ecd22c938 ""
-  "content.tex" 1768491104.67937 19330 d831acd71ec9314927211e736f19a581 ""
+  "content.tex" 1768580562.00359 20158 7d89400ed622986cc89719c7ed0aa192 ""
   "macros/common.tex" 1768393057.5674 820 60fafcc3aa944a5e60030581a943ef6b ""
   "macros/print.tex" 1768393057.57607 1101 87627b2ec24fef68edc71c13f43f7bab ""
   "print.tex" 1768393057.60307 1149 513b56c7cb3141a7b546bb64ae62b9b6 ""

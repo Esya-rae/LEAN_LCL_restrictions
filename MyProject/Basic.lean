@@ -801,7 +801,6 @@ lemma edge_v_in_gball (LG : LabeledSimpleGraph V k)
   exact le_of_eq_of_le h hr
 
 
-
 lemma exist_neighbor_with_same_label
  (LG : LabeledSimpleGraph V k)
  (l : SubdivVertex V LG → Fin k)
@@ -1036,18 +1035,173 @@ lemma same_edge_in_gball
  (r : ℕ∞) -- radius of a gball
  (u : SubdivVertex V LG) -- first potential vertex
  (hu : u ∈ (GRBall LG v r).verts) -- first potential vertex
- (hv : ∃ v' : V, origin v = Sum.inl v') -- v is an original vertex ???
+--  (hv : ∃ v' : V, origin v = Sum.inl v') -- v is an original vertex REMOVE
  (e : LG.G.edgeSet)
- (humid : origin u = Sum.inr e) -- u1 is not original vertex
- (u1 : SubdivVertex V LG) -- first potential vertex
- (hu1 : origin u1 = Sum.inr e) -- u1 is not original vertex
+ (humid : origin u = Sum.inr e) -- u is not original vertex
+ (u1 : SubdivVertex V LG) -- second potential vertex
+ (hu1 : origin u1 = Sum.inr e) -- u1 belongs to the same edge as u
  : u1 ∈ (GRBall LG v r).verts := by
+  cases v
+  case old v' =>
+    cases u
+    case old u =>
+      contradiction
+    case mid e' i' j' =>
+      simp [GRBall, xdist, origin] at hu
+      cases u1
+      case old u1 =>
+        contradiction
+      case mid e1 i1 j1 =>
+        simp [GRBall, xdist, origin]
+        simp_all [origin]
+  case mid ev iv jv =>
+    cases u
+    case old u =>
+      contradiction
+    case mid e' i' j' =>
+      simp [GRBall, xdist, origin] at hu
+      cases u1
+      case old u1 =>
+        contradiction
+      case mid e1 i1 j1 =>
+        simp [GRBall, xdist, origin]
+        simp_all [origin]
 
-  rcases hv with ⟨v', hv'⟩
-  have ha': u1.origin = Sum.inr e := by exact hu1
-  simp [GRBall, xdist, humid, hv'] at hu
-  simp [GRBall, xdist, ha', hv']
-  exact hu
+lemma edge_dist_dif_leq_one
+ (LG : LabeledSimpleGraph V k) -- The
+ (u w v : V)-- vertices
+ (hadj : LG.G.Adj u w)
+ : LG.G.dist u v ≤ LG.G.dist w v + 1 := by
+  have huw : LG.G.dist u w = 1 := by exact SimpleGraph.dist_eq_one_iff_adj.mpr hadj
+  have ht: LG.G.Connected → LG.G.dist u v ≤ LG.G.dist u w + LG.G.dist w v := by
+        exact fun a ↦ SimpleGraph.Connected.dist_triangle a
+  have hc: LG.G.Connected := by exact LG.connected
+  apply ht at hc
+  linarith
+
+
+lemma same_end_in_gball1
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (v : SubdivVertex V LG) -- centre of a gball
+ (r : ℕ∞) -- radius of a gball
+ (u : SubdivVertex V LG) -- first potential vertex
+ (hu : u ∈ (GRBall LG v r).verts) -- first potential vertex
+ (e : LG.G.edgeSet)
+ (v' : V)
+ (humid : origin u = Sum.inr e) -- u is not original vertex
+ (u1 : SubdivVertex V LG) -- second potential vertex
+ (hu1 : origin u1 = Sum.inl v') -- u1 is original
+ (hu1v : v' ∈ e.val) -- v' is an endpoint of e
+ : u1 ∈ (GRBall LG v r).verts := by
+  simp [GRBall]
+  simp [GRBall] at hu
+  cases u
+  case old u =>
+    contradiction
+  case mid e' i' j' =>
+    simp [origin] at humid
+    cases v
+    case old v =>
+      simp [xdist, origin] at hu
+      rw [humid] at hu
+      cases u1
+      case old u1 =>
+        simp [xdist, origin]
+        simp [origin] at hu1
+        simp [edgeDistance] at hu
+        rw [hu1]
+        rcases hu1v with ⟨v2, hv2⟩
+        set e_pair := e.val.out with he
+        rcases e_pair with ⟨u', u2⟩
+        simp_all
+        sorry
+      case mid e1 i1 j1 =>
+        contradiction
+    case mid e2 i2 j2 =>
+      simp [xdist, origin] at hu
+      cases u1
+      case old u1 =>
+        simp [xdist, origin]
+        simp_all [edgeDistance]
+        simp [origin] at hu1
+        sorry
+
+      case mid e1 i1 j1 =>
+        contradiction
+
+
+
+
+
+
+
+
+
+-- lemma same_end_in_gball
+--  (LG : LabeledSimpleGraph V k) -- The graph
+--  (v : SubdivVertex V LG) -- centre of a gball
+--  (r : ℕ∞) -- radius of a gball
+--  (u : SubdivVertex V LG) -- first potential vertex
+--  (hu : u ∈ (GRBall LG v r).verts) -- first potential vertex
+--  (e : LG.G.edgeSet)
+--  (v' : V)
+--  (humid : origin u = Sum.inr e) -- u is not original vertex
+--  (u1 : SubdivVertex V LG) -- second potential vertex
+--  (hu1 : origin u1 = Sum.inl v') -- u1 is original
+--  (hu1v : v' ∈ e.val) -- v' is an endpoint of e
+--  : u1 ∈ (GRBall LG v r).verts := by
+--   simp [GRBall, xdist]
+--   simp [GRBall, xdist] at hu
+--   cases u
+--   case old u =>
+--     contradiction
+--   case mid e' i' j' =>
+--     simp [origin] at humid
+--     cases v
+--     case old w =>
+--       cases u1
+--       case old w1 =>
+--         simp [origin, edgeDistance] at hu
+--         simp [origin]
+--         set e_pair := e.val.out with he
+--         rcases e_pair with ⟨u1, u2⟩
+--         have hv': v' = u1 ∨ v' = u2 := by sorry
+--         rw [humid, ←he] at hu
+--         simp at hu
+--         simp [origin] at hu1
+--         rw [hu1]
+--         rcases hv' with hv1 | hv2
+--         · rw [hv1]
+--           have hd: LG.G.dist w u1 = LG.G.dist u1 w := by exact SimpleGraph.dist_comm
+--           rw [hd]
+--           by_cases hl: LG.G.dist u1 w ≤ LG.G.dist u2 w
+--           · apply min_eq_left at hl
+--             rw [hl] at hu
+--             have hdd: ↑(LG.G.dist u1 w) + 1 ≤ r → ↑(LG.G.dist u1 w) ≤ r := by
+--               exact fun a ↦ le_of_add_le_left hu
+--             apply hdd at hu
+--             assumption
+--           · have hl': LG.G.dist u2 w < LG.G.dist u1 w := by exact Nat.lt_of_not_le hl
+--             apply le_of_not_ge at hl
+--             apply min_eq_right at hl
+--             rw [hl] at hu
+
+--             have h: LG.G.dist u1 w ≤ LG.G.dist u2 w + 1 := by
+--             have h' : ↑(LG.G.dist u1 w) ≤ r:= by
+--               calc
+--               ↑(LG.G.dist u1 w) ≤ ↑(LG.G.dist u2 w) + 1  := by exact_mod_cast h
+--               _ ≤ r := hu
+--             assumption
+--         · sorry
+
+
+
+--       case mid e1 i1 j1 =>
+--         contradiction
+--     case mid e'' i'' j'' =>
+--       sorry
+
+
 
 
 
@@ -1081,12 +1235,12 @@ lemma not_original_in_triangle
         let a := mid e' i' 1
         have ha0: a.origin = Sum.inr e' := by exact rfl
         have ha : a ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' a ha0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' a ha0
 
         let b := mid e' i' 2
         have hb0: b.origin = Sum.inr e' := by exact rfl
         have hb : b ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' b hb0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' b hb0
 
         use ⟨a, ha⟩, ⟨b, hb⟩
         constructor
@@ -1120,12 +1274,12 @@ lemma not_original_in_triangle
         let a := mid e' i' 0
         have ha0: a.origin = Sum.inr e' := by exact rfl
         have ha : a ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' a ha0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' a ha0
 
         let b := mid e' i' 2
         have hb0: b.origin = Sum.inr e' := by exact rfl
         have hb : b ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' b hb0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' b hb0
 
         use ⟨a, ha⟩, ⟨b, hb⟩
         constructor
@@ -1159,12 +1313,12 @@ lemma not_original_in_triangle
         let a := mid e' i' 0
         have ha0: a.origin = Sum.inr e' := by exact rfl
         have ha : a ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' a ha0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' a ha0
 
         let b := mid e' i' 1
         have hb0: b.origin = Sum.inr e' := by exact rfl
         have hb : b ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' b hb0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' b hb0
 
         use ⟨a, ha⟩, ⟨b, hb⟩
         constructor
@@ -1198,12 +1352,12 @@ lemma not_original_in_triangle
         let a := mid e' i' 4
         have ha0: a.origin = Sum.inr e' := by exact rfl
         have ha : a ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' a ha0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' a ha0
 
         let b := mid e' i' 5
         have hb0: b.origin = Sum.inr e' := by exact rfl
         have hb : b ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' b hb0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' b hb0
 
         use ⟨a, ha⟩, ⟨b, hb⟩
         constructor
@@ -1237,12 +1391,12 @@ lemma not_original_in_triangle
         let a := mid e' i' 3
         have ha0: a.origin = Sum.inr e' := by exact rfl
         have ha : a ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' a ha0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' a ha0
 
         let b := mid e' i' 5
         have hb0: b.origin = Sum.inr e' := by exact rfl
         have hb : b ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' b hb0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' b hb0
 
         use ⟨a, ha⟩, ⟨b, hb⟩
         constructor
@@ -1276,12 +1430,12 @@ lemma not_original_in_triangle
         let a := mid e' i' 3
         have ha0: a.origin = Sum.inr e' := by exact rfl
         have ha : a ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' a ha0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' a ha0
 
         let b := mid e' i' 4
         have hb0: b.origin = Sum.inr e' := by exact rfl
         have hb : b ∈ (GRBall LG v r).verts := by
-          exact same_edge_in_gball LG v r x' hgbx' hv e' hx'' b hb0
+          exact same_edge_in_gball LG v r x' hgbx' e' hx'' b hb0
 
         use ⟨a, ha⟩, ⟨b, hb⟩
         constructor
@@ -1384,17 +1538,52 @@ lemma gneighbourhood_symmetric_mid
      have h22 : LG.G.dist v2 u2 = LG.G.dist u2 v2 := by exact SimpleGraph.dist_comm
      have h21 : LG.G.dist v2 u1 = LG.G.dist u1 v2 := by exact SimpleGraph.dist_comm
      rw [←h11, ←h12, ←h22, ←h21]
-     sorry
-    --  rcases h with h | h
-    --  · cases le_total (LG.G.dist v1 u1) (LG.G.dist v2 u1)
+     rcases h with h | h
+     · by_cases hl: (LG.G.dist v1 u1) ≤ (LG.G.dist v2 u1)
+       ·  apply min_eq_left at hl
+          rw [hl] at h
+          left
+          have hll: ↑(min (LG.G.dist v1 u1) (LG.G.dist v1 u2)) ≤ (LG.G.dist v1 u1) := by
+            exact Nat.min_le_left (LG.G.dist v1 u1) (LG.G.dist v1 u2)
+          calc
+            ↑(min (LG.G.dist v1 u1) (LG.G.dist v1 u2)) + 1
+                ≤ ↑(LG.G.dist v1 u1) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+            _ ≤ r := h
+       ·  apply le_of_not_ge at hl
+          apply min_eq_right at hl
+          rw [hl] at h
+          right
+          have hll: ↑(min (LG.G.dist v2 u1) (LG.G.dist v2 u2)) ≤ (LG.G.dist v2 u1) := by
+            exact Nat.min_le_left (LG.G.dist v2 u1) (LG.G.dist v2 u2)
+          calc
+            ↑(min (LG.G.dist v2 u1) (LG.G.dist v2 u2)) + 1
+                ≤ ↑(LG.G.dist v2 u1) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+            _ ≤ r := h
+     · by_cases hl: (LG.G.dist v1 u2) ≤ (LG.G.dist v2 u2)
+       ·  apply min_eq_left at hl
+          rw [hl] at h
+          left
+          have hll: ↑(min (LG.G.dist v1 u1) (LG.G.dist v1 u2)) ≤ (LG.G.dist v1 u2) := by
+            exact Nat.min_le_right (LG.G.dist v1 u1) (LG.G.dist v1 u2)
+          calc
+            ↑(min (LG.G.dist v1 u1) (LG.G.dist v1 u2)) + 1
+                ≤ ↑(LG.G.dist v1 u2) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+            _ ≤ r := h
+       ·  apply le_of_not_ge at hl
+          apply min_eq_right at hl
+          rw [hl] at h
+          right
+          have hll: ↑(min (LG.G.dist v2 u1) (LG.G.dist v2 u2)) ≤ (LG.G.dist v2 u2) := by
+            exact Nat.min_le_right (LG.G.dist v2 u1) (LG.G.dist v2 u2)
+          calc
+            ↑(min (LG.G.dist v2 u1) (LG.G.dist v2 u2)) + 1
+                ≤ ↑(LG.G.dist v2 u2) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+            _ ≤ r := h
 
-    --    norm_cast at h
-    --    ex
-    --    rw [WithTop.coe_min] at h
-    --    rw [min_le_iff] at h
 
 
-    --  ·
+
+
 
 
 
@@ -1509,20 +1698,55 @@ lemma centre_in_gball
    contradiction
  case mid e' i j =>
     simp [he, edgeDistance]
-    sorry
-    -- left
-    -- let m:= min (LG.G.dist e'.val.out.1 e'.val.out.1 ) (LG.G.dist e'.val.out.2 e'.val.out.1)
-    -- have hm: m ≤ LG.G.dist e'.val.out.1 e'.val.out.1 := by grind
-    -- have hm': LG.G.dist e'.val.out.1 e'.val.out.1 = 0 := by exact SimpleGraph.dist_self
-    -- rw [hm'] at hm
-    -- have hm2: m + 1 ≤ 1 := by exact Nat.succ_le_succ hm
-    -- sorry
+    exact hr
 
-
-
-
-
-
+lemma adj_xdist_eq_one
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (u v : SubdivVertex V LG) -- vertices
+ (hadj : (expandGraph LG).Adj u v) -- u and v are adjacent
+ : xdist LG u v = 1 := by
+ simp [xdist]
+ simp [expandGraph] at hadj
+ cases u
+ case old u' =>
+   cases v
+   case old v' =>
+     simp [subdivAdj] at hadj
+   case mid e i j =>
+      simp [origin, edgeDistance]
+      simp [subdivAdj] at hadj
+      rcases hadj with hadj | hadj
+      · left
+        left
+        rcases hadj with ⟨he, hu, hv⟩
+        exact hv.symm
+      · right
+        left
+        rcases hadj with ⟨he, hu, hv⟩
+        exact hv.symm
+ case mid e i j =>
+   cases v
+   case old v' =>
+      simp [origin, edgeDistance]
+      simp [subdivAdj] at hadj
+      rcases hadj with hadj | hadj
+      · left
+        left
+        rcases hadj with ⟨he, hu, hv⟩
+        exact hv.symm
+      · right
+        left
+        rcases hadj with ⟨he, hu, hv⟩
+        exact hv.symm
+   case mid e' i' j' =>
+      simp [subdivAdj, gadgetAdj] at hadj
+      simp [origin, edgeDistance]
+      rcases hadj with ⟨hadj, hadj2⟩
+      rw [←hadj]
+      have h: e.val = e'.val := by exact Subtype.ext_iff.mp hadj
+      set e_pair := e.val.out with he
+      rcases e_pair with ⟨u1, u2⟩
+      simp
 
 lemma outer_is_outer -- corollary 4.14
  (LG : LabeledSimpleGraph V k) -- The graph
@@ -1545,11 +1769,21 @@ lemma outer_is_outer -- corollary 4.14
    simp [GRBall]
    constructor
    · exact SimpleGraph.adj_symm (expandGraph LG) hadjvw
-   · constructor <;> sorry
+   · constructor
+     · have hwg: w ∈ (GRBall LG w r).verts := by
+         exact centre_in_gball LG w r hr hw
+       simp [GRBall] at hwg
+       exact hwg
+     ·  have hadjwv : (expandGraph LG).Adj w v := by
+          exact SimpleGraph.adj_symm (expandGraph LG) hadjvw
+        have ht: xdist LG w v = 1 := by apply adj_xdist_eq_one LG w v hadjwv
+        rw [ht]
+        exact hr
 
  by_contra h
  have h1: ∃ w2 : SubdivVertex V LG, (expandGraph LG).Adj u w2 ∧ l v = l w2 := by
-   exact exist_neighbor_with_same_label LG l w r hl2 ⟨w, sorry⟩ ⟨u, huingb⟩ v hgbadjvw (symm h)
+   exact exist_neighbor_with_same_label LG l w r hl2
+    ⟨w, centre_in_gball LG w r hr hw⟩ ⟨u, huingb⟩ v hgbadjvw (symm h)
 
  rcases h1 with ⟨u1, ⟨hu1, hu1'⟩⟩
  simp [is_outer] at hu'
@@ -1563,7 +1797,16 @@ lemma outer_is_outer -- corollary 4.14
  case mid e' i' j' =>
    have huu: ∃ e, (mid e' i' j').origin = Sum.inr e := by exact Sum.isRight_iff.mp rfl
    have huu': l (mid e' i' j') = l v := by exact Eq.symm hu1'
-   apply original_is_original LG l hl1 v r hr hl2 ⟨mid e' i' j', sorry⟩ huu hv huu'
+
+   have hgv: v ∈ (GRBall LG w r).verts := by
+      exact (GRBall LG w r).edge_vert (id (SimpleGraph.Subgraph.adj_symm (GRBall LG w r) hgbadjvw))
+
+   have ht: mid e' i' j' ∈ (GRBall LG v r).verts := by
+     sorry -- apply same_edge_in_gball for gball(w) and u mid e' i' j';
+     -- then apply same_endge_in_gball for gball(m) and w v
+
+
+   apply original_is_original LG l hl1 v r hr hl2 ⟨mid e' i' j', ht⟩ huu hv huu'
 
 
 

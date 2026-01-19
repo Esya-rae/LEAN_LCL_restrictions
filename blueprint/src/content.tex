@@ -393,14 +393,29 @@ Then edge-consistency \(\chi(u_2) \in \chi(\mathcal{N}(v))\) and \(\chi(u_3) \in
 
 \begin{lemma}[Same edge in gball]
 \lean{LabeledSimpleGraph.SubdivVertex.same_edge_in_gball}
-\leanok
 \label{lemma:same_edge_in_gball}
+\leanok
 \uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
 If edge-vertex \(u_1\) is in \(gball(v)\), and \(origin(u_1) = origin(u_2)\), then \(u_2 \in gball(v)\)
 \end{lemma}
 \begin{proof}
-\uses{xdist}
+\uses{def:xdist}
+\leanok
 Trivial from the definition of xdist and gball.
+
+\end{proof}
+
+
+\begin{lemma}[Same end in gball]
+\lean{LabeledSimpleGraph.SubdivVertex.same_end_in_gball}
+\leanok
+\label{lemma:same_end_in_gball}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
+If \(origin(u_1) = e\), \(origin(u_2) = x\) and \(e\) is incident to \(x\), and \(u_1 \in gball(v)\), then \(u_2 \in gball(v)\)
+\end{lemma}
+\begin{proof}
+\uses{def:xdist}
+Not that trivial 
 
 \end{proof}
 
@@ -455,6 +470,7 @@ If vertices \(v, w\) are edge-vertices and \(w \in gball(v)\), then \(v \in gbal
 \end{lemma}
 \begin{proof}
 \uses{def:xdist}
+\leanok
 
 Who knows
 
@@ -471,6 +487,7 @@ If vertex \(v\) is original, vertex \(w\) is an edge-vertex and \(w \in gball(v)
 \end{lemma}
 \begin{proof}
 \uses{def:xdist}
+\leanok
 
 Who knows
 
@@ -486,6 +503,7 @@ If vertex \(v\) is edge-vertex, vertex \(w\) is original and \(w \in gball(v)\),
 \end{lemma}
 \begin{proof}
 \uses{def:xdist}
+\leanok
 
 Who knows
 
@@ -501,7 +519,7 @@ If \(w \in gball(v)\), then \(v \in gball(w)\)
 \end{lemma}
 \begin{proof}
 \leanok
-\uses{lemma:lemma:gneighbourhood_symmetric_old, lemma:gneighbourhood_symmetric_mid, lemma:gneighbourhood_symmetric_old_mid, lemma:gneighbourhood_symmetric_mid_old}
+\uses{lemma:gneighbourhood_symmetric_old, lemma:gneighbourhood_symmetric_mid, lemma:gneighbourhood_symmetric_old_mid, lemma:gneighbourhood_symmetric_mid_old}
 
 Trivially follows from case analysis
 
@@ -510,6 +528,7 @@ Trivially follows from case analysis
 \begin{lemma}[Edge-vertex is edge-vertex]
 \lean{LabeledSimpleGraph.SubdivVertex.other_is_other}
 \label{lemma:other_is_other}
+\leanok
 \uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin}
 For every edge-vertex vertex \(v\) and original vertex \(w \in gball(v)\): \(l(v) \neq l(w)\)
 \end{lemma}
@@ -528,7 +547,23 @@ Edge-vertex \(v \in gball(v)\)
 
 \end{lemma}
 \begin{proof}
-\uses{xdist, edgeDistance}
+\uses{def:xdist, def:edgeDistance}
+\leanok
+Who knows
+\end{proof}
+
+
+\begin{lemma}[Adjacency means xdist is 1]
+\lean{LabeledSimpleGraph.SubdivVertex.adj_xdist_eq_one}
+\leanok
+\label{lemma:centre_in_gball}
+\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:expandGraph, def:origin}
+If vertices \(v, w\) are adjacent, then \(xdist(v, w) = 1\)
+
+\end{lemma}
+\begin{proof}
+\uses{def:xdist, def:edgeDistance}
+\leanok
 Who knows
 \end{proof}
 
