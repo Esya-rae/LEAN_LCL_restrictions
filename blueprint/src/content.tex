@@ -405,20 +405,6 @@ Trivial from the definition of xdist and gball.
 
 \end{proof}
 
-
-\begin{lemma}[Same end in gball]
-\lean{LabeledSimpleGraph.SubdivVertex.same_end_in_gball}
-\leanok
-\label{lemma:same_end_in_gball}
-\uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:origin}
-If \(origin(u_1) = e\), \(origin(u_2) = x\) and \(e\) is incident to \(x\), and \(u_1 \in gball(v)\), then \(u_2 \in gball(v)\)
-\end{lemma}
-\begin{proof}
-\uses{def:xdist}
-Not that trivial 
-
-\end{proof}
-
 \begin{lemma}[Edge-vertex in a triangle]
 \lean{LabeledSimpleGraph.SubdivVertex.not_original_in_triangle}
 \leanok
@@ -569,11 +555,12 @@ Who knows
 
 \begin{lemma}[Outer is outer]
 \lean{LabeledSimpleGraph.SubdivVertex.outer_is_outer}
-\label{lemma:outer_is_outer}
 \leanok
+\label{lemma:outer_is_outer}
 \uses{def:LabeledSimpleGraph, def:SubdivVertex, def:GRBall, def:expandGraph, def:labelling_is_dist_2_colouring, def:labelling_is_edge_consistent, def:origin, def:is_outer}
 For every outer vertex \(v\) and inner or Original \(w \in gball(v)\): \(l(v) \neq l(w)\)
 \end{lemma}
 \begin{proof}
+\leanok
 Who knows
 \end{proof}

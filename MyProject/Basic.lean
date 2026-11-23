@@ -1,6 +1,7 @@
 import Mathlib.Combinatorics.Graph.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Combinatorics.SimpleGraph.Subgraph
 import Init.Prelude
 import Mathlib.Data.ENat.Basic
 import Mathlib.Data.Fintype.EquivFin
@@ -8,8 +9,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Tactic.Linarith
 import Mathlib.Order.MinMax
+import MyProject.Induced_graph
 
-set_option linter.flexible false
 set_option linter.style.emptyLine false
 universe u
 
@@ -208,6 +209,13 @@ def expandGraph (LG : LabeledSimpleGraph V k) : SimpleGraph (SubdivVertex V LG) 
 
 }
 
+lemma expandGraph_connected
+ (LG : LabeledSimpleGraph V k)
+ : (expandGraph LG).Connected :=  by
+ simp [expandGraph]
+ sorry
+
+
 
 def origin (x : SubdivVertex V LG) :
   Sum V LG.G.edgeSet :=
@@ -293,7 +301,6 @@ def labelling_is_edge_consistent_in_gball
     l u = l w →
     labelling_of_neighbours LG l u = labelling_of_neighbours LG l w
 
-  -- I NEED TO THINK ABOUT THE EDGES - edge consistency is easily checkable by my pn verifier
 
 def labelling_is_edge_consistent
  (LG : LabeledSimpleGraph V k) (l : SubdivVertex V LG → Fin m) (r : ℕ∞) :
@@ -302,16 +309,25 @@ def labelling_is_edge_consistent
   ∀ v : SubdivVertex V LG,
     labelling_is_edge_consistent_in_gball LG l v r
 
+
 lemma dist_to_inc_edge_one
  (LG : LabeledSimpleGraph V k)
  (v : V)
  (e : LG.G.edgeSet)
  (hinc : v ∈ e.val)
  : LG.edgeDistance (Quot.out e.val).1 (Quot.out e.val).2 v = 1 := by
- simp [edgeDistance]
- let m := ↑(min (LG.G.dist (Quot.out e.val).1 v) (LG.G.dist (Quot.out e.val).2 v))
- sorry -- This is trivial i just dont want
-
+  simp [edgeDistance]
+  set e_pair := e.val.out with hee
+  rcases e_pair with ⟨v1, v2⟩
+  have hmem : v = v1 ∨ v = v2 := by
+    have h' : v ∈ ((Sym2.mk (v1, v2) : Sym2 V)) := by
+      simpa [hee] using hinc
+    exact Sym2.mem_iff.mp h'
+  cases hmem with
+  | inl hv1 =>
+      simp_all
+  | inr hv2 =>
+      simp_all
 
 
 def origin_full (x : SubdivVertex V LG) :
@@ -853,19 +869,234 @@ lemma dist_leq_2
   exact le_of_le_of_eq h h1
 
 
+lemma dist_adj_leq_add_1
+ (LG : LabeledSimpleGraph V k)
+ (v w u : SubdivVertex V LG)
+ (hadjwu : (expandGraph LG).Adj w u)
+ : (expandGraph LG).dist v u ≤ (expandGraph LG).dist v w + 1 := by
+  set E := expandGraph LG
+  by_cases hvw : E.Reachable v w
+  · -- Case 1: v and w are reachable
+    have hwu : E.Reachable w u := hadjwu.reachable
+    have hvu : E.Reachable v u := hvw.trans hwu
+    -- Use reachability to apply dist_triangle / dist_le_succ_of_adj
+    let hwalk : E.Walk w u := (SimpleGraph.Walk.cons hadjwu SimpleGraph.Walk.nil)
+    have h: E.dist w u ≤ hwalk.length := by exact SimpleGraph.dist_le hwalk
+    have h1: hwalk.length = 1 := by simp [hwalk]
+    have h2: E.dist w u ≤ 1 := by simp_all
+    calc E.dist v u
+      _ ≤ E.dist v w + E.dist w u := by exact SimpleGraph.Reachable.dist_triangle_left hvw u
+      _ ≤ E.dist v w + 1         := by gcongr -- NICE?
+  · -- Case 2: v and w are NOT reachable
+    have hvu : ¬ E.Reachable v u := by
+      intro hvu
+      have huw : E.Reachable u w := hadjwu.symm.reachable
+      exact hvw (hvu.trans huw)
+    -- Unreachable distances evaluate to 0
+    rw [E.dist_eq_zero_of_not_reachable hvw]
+    rw [E.dist_eq_zero_of_not_reachable hvu]
+    omega
 
--- lemma dist_leq_4_in_inc_edge
---  (LG : LabeledSimpleGraph V k) -- The graph
---  (v : SubdivVertex V LG) -- centre of a gball
---  (r : ℕ∞) -- radius of a gball
---  (hr : 1 ≤ r) -- radius bigger than 1 (I unfortunately need to make this assumption)
---  (w : SubdivVertex V LG)
---  (hw : (expandGraph LG).dist v w ≤ 4)
---  (hneq : w ≠ v)
---  (v' : V)
---  (hv' : origin v = Sum.inl v')
---  : ∃ e : LG.G.edgeSet, origin w = Sum.inr e ∧ v' ∈ e.val := by
---   sorry -- Very not trivial and i don't want
+lemma dist_adj_leq_add_1_LGG
+ (LG : LabeledSimpleGraph V k)
+ (v w u : V)
+ (hadjwu : LG.G.Adj w u)
+ : LG.G.dist v u ≤ LG.G.dist v w + 1 := by
+  set E := LG.G
+  by_cases hvw : E.Reachable v w
+  · -- Case 1: v and w are reachable
+    have hwu : E.Reachable w u := hadjwu.reachable
+    have hvu : E.Reachable v u := hvw.trans hwu
+    -- Use reachability to apply dist_triangle / dist_le_succ_of_adj
+    let hwalk : E.Walk w u := (SimpleGraph.Walk.cons hadjwu SimpleGraph.Walk.nil)
+    have h: E.dist w u ≤ hwalk.length := by exact SimpleGraph.dist_le hwalk
+    have h1: hwalk.length = 1 := by simp [hwalk]
+    have h2: E.dist w u ≤ 1 := by simp_all
+    calc E.dist v u
+      _ ≤ E.dist v w + E.dist w u := by exact SimpleGraph.Reachable.dist_triangle_left hvw u
+      _ ≤ E.dist v w + 1         := by gcongr -- NICE?
+  · -- Case 2: v and w are NOT reachable
+    have hvu : ¬ E.Reachable v u := by
+      intro hvu
+      have huw : E.Reachable u w := hadjwu.symm.reachable
+      exact hvw (hvu.trans huw)
+    -- Unreachable distances evaluate to 0
+    rw [E.dist_eq_zero_of_not_reachable hvw]
+    rw [E.dist_eq_zero_of_not_reachable hvu]
+    omega
+
+
+
+lemma adj_in_gball
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (v : SubdivVertex V LG) -- centre of a gball
+ (r : ℕ∞) -- radius of a gball
+ (hr : 1 ≤ r) -- radius bigger than 1 (I unfortunately need to make this assumption)
+ (w : SubdivVertex V LG) -- another vertex
+ (hadj : (expandGraph LG).Adj v w) -- v and w= are adjacent
+ : w ∈ (GRBall LG v r).verts := by
+ simp [GRBall, xdist]
+ cases hv : v.origin
+ case inl a =>
+    cases hw: w.origin
+    case inl b =>
+      simp [expandGraph] at hadj
+      simp_all [origin]
+      cases v <;> cases hv
+      cases w <;> cases hw
+      simp [subdivAdj] at hadj
+    case inr e2 =>
+      simp [expandGraph] at hadj
+      simp_all [origin]
+      cases v <;> cases hv
+      cases w <;> cases hw
+      simp [subdivAdj] at hadj
+      rcases hadj with hadj | hadj
+      · rcases hadj with ⟨_, _, hadj⟩
+        simp_all [edgeDistance]
+      · rcases hadj with ⟨_, _, hadj⟩
+        simp_all [edgeDistance]
+ case inr e =>
+    cases hw: w.origin
+    case inl b =>
+      simp [expandGraph] at hadj
+      simp_all [origin]
+      cases v <;> cases hv
+      cases w <;> cases hw
+      simp [subdivAdj] at hadj
+      rcases hadj with hadj | hadj
+      · rcases hadj with ⟨_, _, hadj⟩
+        simp_all [edgeDistance]
+      · rcases hadj with ⟨_, _, hadj⟩
+        simp_all [edgeDistance]
+    case inr e2 =>
+      simp [expandGraph] at hadj
+      simp_all [origin]
+      cases v <;> cases hv
+      cases w <;> cases hw
+      simp [subdivAdj] at hadj
+      rcases hadj with ⟨hadj, _⟩
+      simp_all [edgeDistance]
+
+
+
+lemma xdist_to_self_leq_one
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (v : SubdivVertex V LG) -- vertex
+ : xdist LG v v ≤ 1 := by
+ simp [xdist]
+ cases hv : v.origin
+ case inl a =>
+    simp_all
+ case inr e =>
+   simp_all [edgeDistance]
+
+
+lemma in_gball_xdist_correct
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (v : SubdivVertex V LG) -- centre of a gball
+ (r : ℕ∞) -- radius of a gball
+ (hr : 1 ≤ r)
+ (w : (GRBall LG v r).verts) -- first potential vertex
+ : max (xdist LG v w) (xdist LG v v) ≤ r  := by
+ rcases w with ⟨w, hw⟩
+ simp [GRBall] at hw
+ simp_all
+ have hd: xdist LG v v ≤ 1 := by exact xdist_to_self_leq_one LG v
+ simp_all
+ exact Std.IsPreorder.le_trans (xdist LG v v) 1 r hd hr
+
+
+lemma who_knows_1
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (l : SubdivVertex V LG → Fin k) -- The labelling
+ (v : SubdivVertex V LG) -- centre of a gball
+ (r : ℕ∞) -- radius of a gball
+ (hr : 1 ≤ r) -- radius bigger than 1 (I unfortunately need to make this assumption)
+ (a : V)
+ (hv2 : v.origin = Sum.inl a)
+ (e : LG.G.edgeSet)
+ (heingb : LG.edgeDistance (Quot.out e.val).1 (Quot.out e.val).2 a ≤ r)
+ : ↑(LG.G.dist a (Quot.out e.val).1) ≤ r := by
+ simp_all [edgeDistance]
+
+ rcases le_total (LG.G.dist (Quot.out e.val).1 a) (LG.G.dist (Quot.out e.val).2 a) with hle | hle
+ · -- Case 1: d1 ≤ d2
+   rw [min_eq_left hle] at heingb
+   -- heingb is now in terms of d1
+   have hsym: ↑(LG.G.dist a (Quot.out e.val).1) = ↑(LG.G.dist (Quot.out e.val).1 a) := by exact
+     SimpleGraph.dist_comm
+   rw [←hsym] at heingb
+   have hh: ↑(LG.G.dist (Quot.out e.val).1 a) ≤ ↑(LG.G.dist (Quot.out e.val).1 a) + 1 := by
+    exact Nat.le_add_right (LG.G.dist (Quot.out e.val).1 a) 1
+   exact le_of_add_le_left heingb
+
+ · -- Case 2: d2 ≤ d1
+   rw [min_eq_right hle] at heingb
+   -- heingb is now in terms of d2
+
+   have hh: ↑(LG.G.dist a (Quot.out e.val).1) ≤ ↑(LG.G.dist a (Quot.out e.val).2) + 1 := by
+    have hadj : LG.G.Adj (Quot.out e.val).2 (Quot.out e.val).1 := by
+     sorry
+    exact dist_adj_leq_add_1_LGG LG a (Quot.out e.val).2 (Quot.out e.val).1 hadj
+   have hh2: ↑(LG.G.dist a (Quot.out e.val).2) = ↑(LG.G.dist (Quot.out e.val).2 a) := by exact
+     SimpleGraph.dist_comm
+   rw [hh2] at hh
+   calc
+    ↑(LG.G.dist a (Quot.out e.val).1)
+      ≤ ↑(LG.G.dist (Quot.out e.val).2 a + 1) := by norm_cast
+    _ = ↑(LG.G.dist (Quot.out e.val).2 a) + (1 : ℕ∞) := by norm_cast
+    _ ≤ r := by exact le_of_eq_of_le rfl heingb
+
+
+
+lemma idk_whatever
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (l : SubdivVertex V LG → Fin k) -- The labelling
+ (v : SubdivVertex V LG) -- centre of a gball
+ (r : ℕ∞) -- radius of a gball
+ (hr : 1 ≤ r) -- radius bigger than 1 (I unfortunately need to make this assumption)
+ (hv : ∃ v' : V, origin v = Sum.inl v') -- v is an original vertex
+ (w1 : SubdivVertex V LG)
+ (w2 : SubdivVertex V LG)
+ (hadj : (expandGraph LG).Adj w1 w2)
+ (hw1ingb : w1 ∈ (GRBall LG v r).verts)
+ (he : ∃ e : LG.G.edgeSet, origin w1 = Sum.inr e)
+ : w2 ∈ (GRBall LG v r).verts := by
+  simp_all [GRBall, xdist]
+  cases hv2 : v.origin
+  case inl a =>
+    cases hw: w1.origin
+    case inl b =>
+      simp_all [origin]
+    case inr e =>
+      simp [expandGraph] at hadj
+      simp_all [origin]
+      cases v <;> cases hv2
+      cases w1 <;> cases hw
+      cases hw2 : w2.origin
+      case inl c =>
+        simp_all [origin]
+        cases w2 <;> cases hw2
+        simp_all [subdivAdj]
+        rcases hadj with hadj | hadj
+        · rcases hadj with ⟨_, _, hadj⟩
+
+          simp_all [edgeDistance]
+          sorry
+
+        · rcases hadj with ⟨_, _, hadj⟩
+          sorry
+      case inr e =>
+        sorry
+  case inr e =>
+    sorry
+
+
+
+
+
+
 
 
 lemma two_outer_disconnected
@@ -911,17 +1142,43 @@ lemma two_outer_disconnected
   rcases hlu2 with ⟨w2, hw2, h2⟩
 
 
-  -- Getting w2'
+  -- Getting w2' (a vertex with label as u2 attached to w1)
+
   -- Proof that w1 in GRBall
-  have hw1ingb: w1 ∈ GRB.verts := by sorry
+  have hw1ingb: w1 ∈ GRB.verts := by
+    simp [GRB]
+    exact adj_in_gball LG v r hr w1 hw1
+  have hadjgw1v: GRB.Adj w1 v := by
+    have hw22: (expandGraph LG).Adj w1 v := by
+      have h_sym := SimpleGraph.adj_symm (expandGraph LG) hw1
+      exact (SimpleGraph.adj_congr_of_sym2 (expandGraph LG) rfl).mp (id h_sym)
+    simp [GRB]
+    constructor
+    · exact hw22
+    · exact in_gball_xdist_correct LG v r hr ⟨w1, hw1ingb⟩
+
   have hh:= exist_neighbor_with_same_label LG l v r hl22 u1 ⟨w1, hw1ingb⟩ u2.val hadj (symm h1)
   rcases hh with ⟨w2', hw2', h2'⟩
 
   -- Getting w3
   have hw2'ingb: w2' ∈ GRB.verts := by sorry
-  have hw2ingb: w2 ∈ GRB.verts := by sorry
-  have hadjgvw2: GRB.Adj w2 v := by sorry
-  have hleqw22': l w2 = l w2' := by sorry
+
+  --Prove that w2 is in GRB and indeed adjacent to v
+  have hw2ingb: w2 ∈ GRB.verts := by
+    simp [GRB]
+    exact adj_in_gball LG v r hr w2 hw2
+
+  have hadjgvw2: GRB.Adj w2 v := by
+    have hw22: (expandGraph LG).Adj w2 v := by
+      have h_sym := SimpleGraph.adj_symm (expandGraph LG) hw2
+      exact (SimpleGraph.adj_congr_of_sym2 (expandGraph LG) rfl).mp (id h_sym)
+    simp [GRB]
+    constructor
+    · exact hw22
+    · exact in_gball_xdist_correct LG v r hr ⟨w2, hw2ingb⟩
+
+
+  have hleqw22': l w2 = l w2' := by grind
   have hh :=
     exist_neighbor_with_same_label LG l v r hl22 ⟨w2, hw2ingb⟩ ⟨w2', hw2'ingb⟩ v hadjgvw2 hleqw22'
   rcases hh with ⟨v', hv', hv2'⟩
@@ -937,9 +1194,14 @@ lemma two_outer_disconnected
     apply hhh at hneqvw3
     contradiction
 
-  · have hvingb: v ∈ GRB.verts := by sorry
+  · have hvingb: v ∈ GRB.verts := by
+     simp [GRB, GRBall]
+     have hd: xdist LG v v ≤ 1 := by exact xdist_to_self_leq_one LG v
+     simp_all
+     exact Std.IsPreorder.le_trans (xdist LG v v) 1 r hd hr
+
     have hv'ingb: v' ∈ GRB.verts := by sorry
-    have hgadjvw1 : GRB.Adj v w1 := by sorry
+    have hgadjvw1 : GRB.Adj v w1 := by exact SimpleGraph.Subgraph.adj_symm GRB hadjgw1v
     have hh :=
     exist_neighbor_with_same_label LG l v r hl22 ⟨v, hvingb⟩ ⟨v', hv'ingb⟩ w1 hgadjvw1 hv2'
     rcases hh with ⟨w1', hw1', h1'⟩
@@ -1078,132 +1340,6 @@ lemma edge_dist_dif_leq_one
   have hc: LG.G.Connected := by exact LG.connected
   apply ht at hc
   linarith
-
-
-lemma same_end_in_gball1
- (LG : LabeledSimpleGraph V k) -- The graph
- (v : SubdivVertex V LG) -- centre of a gball
- (r : ℕ∞) -- radius of a gball
- (u : SubdivVertex V LG) -- first potential vertex
- (hu : u ∈ (GRBall LG v r).verts) -- first potential vertex
- (e : LG.G.edgeSet)
- (v' : V)
- (humid : origin u = Sum.inr e) -- u is not original vertex
- (u1 : SubdivVertex V LG) -- second potential vertex
- (hu1 : origin u1 = Sum.inl v') -- u1 is original
- (hu1v : v' ∈ e.val) -- v' is an endpoint of e
- : u1 ∈ (GRBall LG v r).verts := by
-  simp [GRBall]
-  simp [GRBall] at hu
-  cases u
-  case old u =>
-    contradiction
-  case mid e' i' j' =>
-    simp [origin] at humid
-    cases v
-    case old v =>
-      simp [xdist, origin] at hu
-      rw [humid] at hu
-      cases u1
-      case old u1 =>
-        simp [xdist, origin]
-        simp [origin] at hu1
-        simp [edgeDistance] at hu
-        rw [hu1]
-        rcases hu1v with ⟨v2, hv2⟩
-        set e_pair := e.val.out with he
-        rcases e_pair with ⟨u', u2⟩
-        simp_all
-        sorry
-      case mid e1 i1 j1 =>
-        contradiction
-    case mid e2 i2 j2 =>
-      simp [xdist, origin] at hu
-      cases u1
-      case old u1 =>
-        simp [xdist, origin]
-        simp_all [edgeDistance]
-        simp [origin] at hu1
-        sorry
-
-      case mid e1 i1 j1 =>
-        contradiction
-
-
-
-
-
-
-
-
-
--- lemma same_end_in_gball
---  (LG : LabeledSimpleGraph V k) -- The graph
---  (v : SubdivVertex V LG) -- centre of a gball
---  (r : ℕ∞) -- radius of a gball
---  (u : SubdivVertex V LG) -- first potential vertex
---  (hu : u ∈ (GRBall LG v r).verts) -- first potential vertex
---  (e : LG.G.edgeSet)
---  (v' : V)
---  (humid : origin u = Sum.inr e) -- u is not original vertex
---  (u1 : SubdivVertex V LG) -- second potential vertex
---  (hu1 : origin u1 = Sum.inl v') -- u1 is original
---  (hu1v : v' ∈ e.val) -- v' is an endpoint of e
---  : u1 ∈ (GRBall LG v r).verts := by
---   simp [GRBall, xdist]
---   simp [GRBall, xdist] at hu
---   cases u
---   case old u =>
---     contradiction
---   case mid e' i' j' =>
---     simp [origin] at humid
---     cases v
---     case old w =>
---       cases u1
---       case old w1 =>
---         simp [origin, edgeDistance] at hu
---         simp [origin]
---         set e_pair := e.val.out with he
---         rcases e_pair with ⟨u1, u2⟩
---         have hv': v' = u1 ∨ v' = u2 := by sorry
---         rw [humid, ←he] at hu
---         simp at hu
---         simp [origin] at hu1
---         rw [hu1]
---         rcases hv' with hv1 | hv2
---         · rw [hv1]
---           have hd: LG.G.dist w u1 = LG.G.dist u1 w := by exact SimpleGraph.dist_comm
---           rw [hd]
---           by_cases hl: LG.G.dist u1 w ≤ LG.G.dist u2 w
---           · apply min_eq_left at hl
---             rw [hl] at hu
---             have hdd: ↑(LG.G.dist u1 w) + 1 ≤ r → ↑(LG.G.dist u1 w) ≤ r := by
---               exact fun a ↦ le_of_add_le_left hu
---             apply hdd at hu
---             assumption
---           · have hl': LG.G.dist u2 w < LG.G.dist u1 w := by exact Nat.lt_of_not_le hl
---             apply le_of_not_ge at hl
---             apply min_eq_right at hl
---             rw [hl] at hu
-
---             have h: LG.G.dist u1 w ≤ LG.G.dist u2 w + 1 := by
---             have h' : ↑(LG.G.dist u1 w) ≤ r:= by
---               calc
---               ↑(LG.G.dist u1 w) ≤ ↑(LG.G.dist u2 w) + 1  := by exact_mod_cast h
---               _ ≤ r := hu
---             assumption
---         · sorry
-
-
-
---       case mid e1 i1 j1 =>
---         contradiction
---     case mid e'' i'' j'' =>
---       sorry
-
-
-
-
 
 lemma not_original_in_triangle
  (LG : LabeledSimpleGraph V k) -- The graph
@@ -1582,12 +1718,6 @@ lemma gneighbourhood_symmetric_mid
 
 
 
-
-
-
-
-
-
 lemma gneighbourhood_symmetric_mid_old
  (LG : LabeledSimpleGraph V k) -- The graph
  (v : SubdivVertex V LG) -- centre of first gball
@@ -1748,23 +1878,133 @@ lemma adj_xdist_eq_one
       rcases e_pair with ⟨u1, u2⟩
       simp
 
+
+lemma other_adj_same_edge
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (w : SubdivVertex V LG)
+ (e : LG.G.edgeSet)
+ (hw : origin w = Sum.inr e)
+ (u : SubdivVertex V LG)
+ (hu : ∃ e : LG.G.edgeSet, origin u = Sum.inr e)
+ (hadjwu : (expandGraph LG).Adj w u)
+ : origin u = Sum.inr e := by
+  rcases hu with ⟨e', hu⟩
+  cases u
+  case old u =>
+    contradiction
+  case mid eu iu ju =>
+    cases w
+    case old w =>
+      contradiction
+    case mid ew iw jw =>
+      simp [expandGraph, subdivAdj] at hadjwu
+      rcases hadjwu with ⟨heq, hrest⟩
+      simp_all [origin]
+
+
+lemma outer_inc_grball_of_origin
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (v : SubdivVertex V LG) -- center vertex
+ (r : ℕ∞) -- radius of a gball
+ (hv : ∃ v' : V, origin v = Sum.inl v')
+ (w : SubdivVertex V LG)
+ (hw : ∃ e : LG.G.edgeSet, origin w = Sum.inr e)
+ (hadjvw : (expandGraph LG).Adj v w)
+ (u : SubdivVertex V LG) -- potentiall inner vertex
+ (huingb : u ∈ (GRBall LG v r).verts) -- potentiall inner vertex
+ (hu : ∃ e : LG.G.edgeSet, origin u = Sum.inr e)
+ : u ∈ (GRBall LG w r).verts := by
+  rcases hw with ⟨e, hw⟩
+  rcases hu with ⟨e', hu⟩
+  rcases hv with ⟨v', hv⟩
+  simp [GRBall, xdist, hw, hu, edgeDistance]
+  simp [GRBall, xdist, hu, hv, edgeDistance] at huingb
+  cases v
+  case old v =>
+    cases w
+    case old w =>
+      contradiction
+    case mid ew iw jw =>
+      simp [expandGraph, subdivAdj] at hadjvw
+      simp_all [origin]
+      set e'_pair := e'.val.out with he'
+      rcases e'_pair with ⟨u1, u2⟩
+      set e_pair := e.val.out with hee
+      rcases e_pair with ⟨v11, v22⟩
+      simp_all
+      rcases hadjvw with he1| he2
+      · rcases he1 with ⟨_, _, he⟩
+        simp [←he]
+        by_cases hl: (LG.G.dist u1 v') ≤ (LG.G.dist u2 v')
+        ·   apply min_eq_left at hl
+            left
+            have hh: LG.G.dist u1 v' = LG.G.dist v' u1 := by exact SimpleGraph.dist_comm
+            rw [hl, hh] at huingb
+            have hll: min (LG.G.dist v' u1) (LG.G.dist v22 u1) ≤ LG.G.dist v' u1 := by
+              exact Nat.min_le_left (LG.G.dist v' u1) (LG.G.dist v22 u1)
+            calc
+              ↑(min (LG.G.dist v' u1) (LG.G.dist v22 u1)) + 1
+              ≤ ↑(LG.G.dist v' u1) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+              _ ≤ r := by exact le_of_eq_of_le rfl huingb
+        · apply le_of_not_ge at hl
+          apply min_eq_right at hl
+
+          right
+          have hh: LG.G.dist u2 v' = LG.G.dist v' u2 := by exact SimpleGraph.dist_comm
+          rw [hl, hh] at huingb
+
+          have hll: min (LG.G.dist v' u2) (LG.G.dist v22 u2) ≤ LG.G.dist v' u2  := by
+            exact Nat.min_le_left (LG.G.dist v' u2) (LG.G.dist v22 u2)
+
+          calc
+            ↑(min (LG.G.dist v' u2) (LG.G.dist v22 u2)) + 1
+            ≤ ↑(LG.G.dist v' u2) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+            _ ≤ r := by exact le_of_eq_of_le rfl huingb
+      · rcases he2 with ⟨_, _, he⟩
+        simp [←he]
+        by_cases hl: (LG.G.dist u1 v') ≤ (LG.G.dist u2 v')
+        ·   apply min_eq_left at hl
+            left
+            have hh: LG.G.dist u1 v' = LG.G.dist v' u1 := by exact SimpleGraph.dist_comm
+            rw [hl, hh] at huingb
+            have hll: min (LG.G.dist v11 u1) (LG.G.dist v' u1) ≤ LG.G.dist v' u1 := by
+              exact Nat.min_le_right (LG.G.dist v11 u1) (LG.G.dist v' u1)
+            calc
+              ↑(min (LG.G.dist v11 u1) (LG.G.dist v' u1)) + 1
+              ≤ ↑(LG.G.dist v' u1) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+              _ ≤ r := by exact le_of_eq_of_le rfl huingb
+        · apply le_of_not_ge at hl
+          apply min_eq_right at hl
+          right
+          have hh: LG.G.dist u2 v' = LG.G.dist v' u2 := by exact SimpleGraph.dist_comm
+          rw [hl, hh] at huingb
+          have hll: min (LG.G.dist v11 u2) (LG.G.dist v' u2) ≤ LG.G.dist v' u2  := by
+            exact Nat.min_le_right (LG.G.dist v11 u2) (LG.G.dist v' u2)
+          calc
+            ↑(min (LG.G.dist v11 u2) (LG.G.dist v' u2)) + 1
+            ≤ ↑(LG.G.dist v' u2) + 1 := by exact_mod_cast Nat.add_le_add_right hll 1
+            _ ≤ r := by exact le_of_eq_of_le rfl huingb
+  case mid ev iv jv =>
+    contradiction
+
+
 lemma outer_is_outer -- corollary 4.14
  (LG : LabeledSimpleGraph V k) -- The graph
  (l : SubdivVertex V LG → Fin k) -- The labelling
  (hl1 : labelling_is_dist_2_colouring LG l) -- labelling is a dist 2 colouring
- (w : SubdivVertex V LG) -- centre of a gball
+ (v : SubdivVertex V LG) -- center vertex
  (r : ℕ∞) -- radius of a gball
  (hr : 1 ≤ r)
  (hl2 : labelling_is_edge_consistent LG l r) -- labelling is edge consistent
+ (hv : ∃ v' : V, origin v = Sum.inl v')
+ (w : SubdivVertex V LG)
  (hw : ∃ e : LG.G.edgeSet, origin w = Sum.inr e)
- (hw' : is_outer LG w)
+ (hadjvw : (expandGraph LG).Adj v w)
  (u : SubdivVertex V LG) -- potentiall inner vertex
- (huingb: u ∈ (GRBall LG w r).verts) -- potentiall inner vertex
+ (huingb: u ∈ (GRBall LG v r).verts) -- potentiall inner vertex
  (hu : ∃ e : LG.G.edgeSet, origin u = Sum.inr e)
  (hu' :¬(is_outer LG u))
  : l u ≠ l w:= by
- simp [is_outer] at hw'
- rcases hw' with ⟨v, hadjvw, hv⟩
  have hgbadjvw: (GRBall LG w r).Adj w v := by
    simp [GRBall]
    constructor
@@ -1780,10 +2020,14 @@ lemma outer_is_outer -- corollary 4.14
         rw [ht]
         exact hr
 
+ have huingbw: u ∈ (GRBall LG w r).verts := by
+   apply outer_inc_grball_of_origin LG v r hv w hw hadjvw u huingb hu
+
+
  by_contra h
  have h1: ∃ w2 : SubdivVertex V LG, (expandGraph LG).Adj u w2 ∧ l v = l w2 := by
    exact exist_neighbor_with_same_label LG l w r hl2
-    ⟨w, centre_in_gball LG w r hr hw⟩ ⟨u, huingb⟩ v hgbadjvw (symm h)
+    ⟨w, centre_in_gball LG w r hr hw⟩ ⟨u, huingbw⟩ v hgbadjvw (symm h)
 
  rcases h1 with ⟨u1, ⟨hu1, hu1'⟩⟩
  simp [is_outer] at hu'
@@ -1801,12 +2045,428 @@ lemma outer_is_outer -- corollary 4.14
    have hgv: v ∈ (GRBall LG w r).verts := by
       exact (GRBall LG w r).edge_vert (id (SimpleGraph.Subgraph.adj_symm (GRBall LG w r) hgbadjvw))
 
+
+   have hu1': (expandGraph LG).Adj (mid e' i' j') u  := by
+      exact
+       (SimpleGraph.adj_congr_of_sym2 (expandGraph LG) rfl).mp
+       ((SimpleGraph.adj_symm (expandGraph LG) hu1))
+   have huo': (mid e' i' j').origin = Sum.inr e' := by exact (Sum.getRight_eq_iff rfl).mp rfl
+   have huo: u.origin = Sum.inr e' := by
+     apply other_adj_same_edge LG  (mid e' i' j') e' huo' u hu hu1'
+
+
    have ht: mid e' i' j' ∈ (GRBall LG v r).verts := by
-     sorry -- apply same_edge_in_gball for gball(w) and u mid e' i' j';
-     -- then apply same_endge_in_gball for gball(m) and w v
+     apply same_edge_in_gball LG v r u huingb e' huo (mid e' i' j') huo'
 
 
    apply original_is_original LG l hl1 v r hr hl2 ⟨mid e' i' j', ht⟩ huu hv huu'
+
+-- def ExpandedEdge (LG : LabeledSimpleGraph V k) (e : LG.G.edgeSet) :
+-- SimpleGraph.Subgraph (expandGraph LG) :=
+-- { verts := { x : SubdivVertex V LG |
+--    x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)},
+
+--   Adj := fun u w =>
+--     (expandGraph LG).Adj u w ∧
+--      u ∈ { x : SubdivVertex V LG |
+--         x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)}
+--      ∧ w ∈ { x : SubdivVertex V LG |
+--         x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)},
+
+--   symm := by
+--     intro u w h
+--     simp_all
+--     rcases h with ⟨h1, hu, hw⟩
+--     exact
+--       (SimpleGraph.adj_congr_of_sym2 (expandGraph LG) rfl).mp
+--         (id (SimpleGraph.adj_symm (expandGraph LG) h1))
+
+
+--   adj_sub := by
+--     intro u w h
+--     rcases h with ⟨h1, hu, hw⟩
+--     assumption
+
+--   edge_vert := by
+--     intro u w h
+--     rcases h with ⟨hadj, hu, hw⟩
+--     assumption
+
+
+-- }
+
+
+
+
+lemma inner_dist_g2_original_dist_dif_g2
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (e : LG.G.edgeSet)
+ (v : SubdivVertex V LG) -- center vertex
+ (heEv : v ∈ { x : SubdivVertex V LG |
+  x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)})
+ (hv : ∃ v' : V, origin v = Sum.inl v' ∧ v' ∈ e.val)
+ (w : SubdivVertex V LG)
+ (heEw : w ∈ { x : SubdivVertex V LG |
+  x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)})
+ (hw : origin w = Sum.inr e)
+ (u : SubdivVertex V LG) -- potentiall inner vertex
+ (heEu : u ∈ { x : SubdivVertex V LG |
+  x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)})
+ (hu : origin u = Sum.inr e)
+ (hdist : ((expandGraph LG).induce { x : SubdivVertex V LG |
+    x.origin = Sum.inr e ∨
+    (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)}).dist ⟨w, heEw⟩ ⟨u, heEu⟩ > 2)
+ : 2 < |(((expandGraph LG).induce { x : SubdivVertex V LG | x.origin = Sum.inr e ∨
+    (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)}).dist ⟨v, heEv⟩ ⟨w, heEw⟩: ℤ)
+    - ((expandGraph LG).induce { x : SubdivVertex V LG | x.origin = Sum.inr e ∨
+    (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)}).dist ⟨v, heEv⟩ ⟨w, heEw⟩| := by
+  sorry
+
+
+def X_sub (e : LG.G.edgeSet) : Set (SubdivVertex V LG) :=
+    { x | x.origin = Sum.inr e ∨ ∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val }
+
+@[simp]
+theorem length_induce
+ {V : Type u} {G : SimpleGraph V}
+ (s : Set V) {u v : V} (w : G.Walk u v)
+ (hw : ∀ x ∈ w.support, x ∈ s)
+ : (w.induce s hw).length = w.length := by
+  induction w <;> simp [*]
+
+lemma adj_induce_eq_sp
+  (X : Set V)
+  (H : SimpleGraph X)
+  (G : SimpleGraph V)
+  (h : G = H.spanningCoe (s := X))
+  (v w : V)
+  (hv : v ∈ X)
+  (hw : w ∈ X)
+  : H.Adj ⟨v, hv⟩ ⟨w, hw⟩ = G.Adj v w := by
+  subst G
+  simp [SimpleGraph.spanningCoe]
+  tauto
+
+lemma adj_span_in
+  (X : Set V)
+  (H : SimpleGraph X)
+  (G : SimpleGraph V)
+  (h : G = H.spanningCoe (s := X))
+  (v w : V)
+  (hadj : G.Adj v w)
+  : v ∈ X ∧ w ∈ X := by
+  sorry
+
+
+lemma edist_induce_eq_sp
+  (X : Set V)
+  (H : SimpleGraph X)
+  (G : SimpleGraph V)
+  (h : G = H.spanningCoe (s := X))
+  (v w : V)
+  (hv : v ∈ X)
+  (hw : w ∈ X)
+  : H.edist ⟨v, hv⟩ ⟨w, hw⟩ = G.edist v w := by
+  by_cases hr: G.Reachable v w
+  · -- Prove that if v w are reachable in G, then the edist in H is the same as in G
+    -- G contains all the edges in H and no more edges
+    -- So every walk in G is a walk in H
+    -- Because Adjacency us preserved
+    have hH: ∃ (p : G.Walk v w), ↑p.length = G.edist v w := by
+      exact SimpleGraph.Reachable.exists_walk_length_eq_edist hr
+    rcases hH with ⟨p, hp⟩
+    -- prove that all nodes of the walk p are in X
+    -- prove that walk p is a walk in H
+    let pv := p.support
+    have hh: ∀ x ∈ p.support, x ∈ X := by
+      sorry
+    let ph := p.induce X hh
+    have ha : SimpleGraph.induce X G = H := by
+      rw [h]
+      exact SimpleGraph.induce_spanningCoe
+    have hhh : H.edist ⟨v, hv⟩ ⟨w, hw⟩ ≤ ph.length := by
+      rw [←ha]
+      exact SimpleGraph.Walk.edist_le ph
+    have hpp: p.length = ph.length := by exact Eq.symm (length_induce X p hh)
+    rw [←hpp, hp] at hhh
+    have h2: G.edist v w ≤ H.edist ⟨v, hv⟩ ⟨w, hw⟩ := by sorry
+    grind
+  · sorry
+
+
+lemma edist_induce_eq_sp_2
+  (G: SimpleGraph V)
+  (X: Set V)
+  {eE eE_sp}
+  (heE: eE = SimpleGraph.induce X G)
+  (heE_sp: eE_sp = eE.spanningCoe)
+  (v w : V)
+  (hv: v ∈ X)
+  (hw: w ∈ X)
+  : eE.edist ⟨v, hv⟩ ⟨w, hw⟩ = eE_sp.edist v w := by
+  -- Induced graph is a subgraph of the original graph on Set X
+  -- Spanning Coe is subgraph that contains only the edges of eE
+  simp [SimpleGraph.edist, ]
+  sorry
+
+
+
+
+
+
+
+
+
+
+
+lemma same_edge_unique_label_inner -- lemma 4.17
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (l : SubdivVertex V LG → Fin k) -- The labelling
+ (hl1 : labelling_is_dist_2_colouring LG l) -- labelling is a dist 2 colouring
+ (r : ℕ∞) -- radius of a gball
+ (hr : 1 ≤ r)
+ (hl2 : labelling_is_edge_consistent LG l r) -- labelling is edge consistent
+ (e : LG.G.edgeSet)
+ (w : SubdivVertex V LG)
+ (hw : origin w = Sum.inr e)
+ (hwi: ¬is_outer LG w)
+ (u : SubdivVertex V LG) -- potentiall inner vertex
+ (hu : origin u = Sum.inr e)
+ (hui: ¬is_outer LG u)
+ (hneq: w ≠ u)
+ : l w ≠ l u:= by
+  by_contra h
+  set e_pair := e.val.out with hee
+  rcases e_pair with ⟨v1, v2⟩
+
+  let v : SubdivVertex V LG := SubdivVertex.old v1
+  have hv : ∃ v', v.origin = Sum.inl v' ∧ v' ∈ e.val := by
+    sorry
+  let E:= expandGraph LG
+  have hE : E = expandGraph LG := by rfl
+
+  let eE := E.induce (X_sub e)
+
+  have heEw : w ∈ { x : SubdivVertex V LG |
+    x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by
+      simp
+      left
+      exact hw
+  have heEu : u ∈ { x : SubdivVertex V LG |
+    x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by
+      simp
+      left
+      exact hu
+  have heEv : v ∈ { x : SubdivVertex V LG |
+    x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by
+      simp
+      right
+      exact hv
+
+  have heE: eE = E.induce { x : SubdivVertex V LG |
+    x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by rfl
+  by_cases hd: eE.dist ⟨w, heEw⟩ ⟨u, heEu⟩ > 2
+  · have hd' := inner_dist_g2_original_dist_dif_g2 LG e v heEv hv w heEw hw u heEu hu hd
+    rw [←heE] at hd'
+    let P : ℕ → Prop :=
+    fun y =>
+      ∃ (x : SubdivVertex V LG) (hx : origin x = Sum.inr e)
+        (x' : SubdivVertex V LG) (hx' : origin x' = Sum.inr e),
+        ¬is_outer LG x ∧
+        ¬is_outer LG x' ∧
+        x ≠ x' ∧
+        max (eE.dist ⟨v, heEv⟩ ⟨x, by grind⟩)
+            (eE.dist ⟨v, heEv⟩ ⟨x', by grind⟩) = y ∧
+        l x = l x'
+    have hnonempty : ∃ y : ℕ, P y := by
+      refine ⟨max (eE.dist ⟨v, heEv⟩ ⟨w, by grind⟩)
+            (eE.dist ⟨v, heEv⟩ ⟨u, by grind⟩), ?_⟩
+      refine ⟨w, hw, u, hu, hwi, hui, hneq, rfl, h⟩
+    classical
+    let y := Nat.find hnonempty
+
+    have hy : P y := Nat.find_spec hnonempty
+    choose x hx x' hx' hx_outer hx'_outer hneq hdist hl using hy
+    grind
+
+  · simp at hd
+    --maybe fully rewrite just using the fact that distance can be either 0, 1, 2
+    -- and that implies issues regardless
+    simp [labelling_is_dist_2_colouring] at hl1
+    specialize hl1 w u
+    let eE_sp : SimpleGraph (SubdivVertex V LG) := eE.spanningCoe
+    have hr: eE_sp.Reachable w u := by sorry
+    -- have hle : eE_sp.spanningCoe ≤ eE :=
+    --   SimpleGraph.Subgraph.spanningCoe_le
+    have hsp: eE.dist ⟨w, heEw⟩ ⟨u, heEu⟩ = eE_sp.dist w u := by
+      classical
+      have hspe: eE.edist ⟨w, heEw⟩ ⟨u, heEu⟩ = eE_sp.edist w u := by
+          simp [SimpleGraph.edist]
+          sorry
+      sorry
+
+      -- simp [SimpleGraph.dist_eq_edist_toNat]
+
+      -- Clean up coercions
+      -- simpa using hdist
+    have h_le : eE_sp ≤ E := SimpleGraph.spanningCoe_induce_le E (X_sub e)
+    have hq := SimpleGraph.Reachable.dist_anti h_le hr
+    rw [←hsp] at hq
+    have hdd: E.dist w u ≤ 2 := by exact Nat.le_trans hq hd
+    rw [←hE] at hl1
+    apply hl1 at hdd
+    apply hdd at hneq
+    contradiction
+
+
+
+-- lemma inner_dist_g2_original_dist_dif_g2
+--  (LG : LabeledSimpleGraph V k) -- The graph
+--  (e : LG.G.edgeSet)
+--  (v : SubdivVertex V LG) -- center vertex
+--  (heEv : v ∈ (X_sub e))
+--  (hv : ∃ v' : V, origin v = Sum.inl v' ∧ v' ∈ e.val)
+--  (w : SubdivVertex V LG)
+--  (heEw : w ∈ (X_sub e))
+--  (hw : origin w = Sum.inr e)
+--  (u : SubdivVertex V LG) -- potentiall inner vertex
+--  (heEu : u ∈ (X_sub e))
+--  (hu : origin u = Sum.inr e)
+--  (hdist : ((expandGraph LG).induce (X_sub e)).spanningCoe.dist w u > 2)
+--  : 2 < |(((expandGraph LG).induce (X_sub e)).spanningCoe.dist v w: ℤ)
+--     - ((expandGraph LG).induce (X_sub e)).spanningCoe.dist v u| := by
+--   sorry
+
+
+
+-- lemma same_edge_unique_label_inner -- lemma 4.17
+--  (LG : LabeledSimpleGraph V k) -- The graph
+--  (l : SubdivVertex V LG → Fin k) -- The labelling
+--  (hl1 : labelling_is_dist_2_colouring LG l) -- labelling is a dist 2 colouring
+--  (r : ℕ∞) -- radius of a gball
+--  (hr : 1 ≤ r)
+--  (hl2 : labelling_is_edge_consistent LG l r) -- labelling is edge consistent
+--  (e : LG.G.edgeSet)
+--  (w : SubdivVertex V LG)
+--  (hw : origin w = Sum.inr e)
+--  (hwi: ¬is_outer LG w)
+--  (u : SubdivVertex V LG) -- potentiall inner vertex
+--  (hu : origin u = Sum.inr e)
+--  (hui: ¬is_outer LG u)
+--  (hneq: w ≠ u)
+--  : l w ≠ l u:= by
+--   by_contra h
+--   set e_pair := e.val.out with hee
+--   rcases e_pair with ⟨v1, v2⟩
+
+--   let v : SubdivVertex V LG := SubdivVertex.old v1
+--   have hv : ∃ v', v.origin = Sum.inl v' ∧ v' ∈ e.val := by
+--     sorry
+
+--   let E:= expandGraph LG
+--   have hE : E = expandGraph LG := by rfl
+--   let eE := E.induce (X_sub e)
+--   have heE: eE = E.induce (X_sub e) := by rfl
+--   let eE_sp : SimpleGraph (SubdivVertex V LG) := eE.spanningCoe
+--   have heE_sp: eE_sp = eE.spanningCoe := by rfl
+
+--   have heEw : w ∈ { x : SubdivVertex V LG |
+--     x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by
+--       simp
+--       left
+--       exact hw
+--   have heEu : u ∈ { x : SubdivVertex V LG |
+--     x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by
+--       simp
+--       left
+--       exact hu
+--   have heEv : v ∈ { x : SubdivVertex V LG |
+--     x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by
+--       simp
+--       right
+--       exact hv
+
+--   by_cases hd: eE_sp.dist w u > 2
+--   · have hd' := inner_dist_g2_original_dist_dif_g2 LG e v heEv hv w heEw hw u heEu hu hd
+--     rw [←hE, ←heE, ←heE_sp] at hd'
+--     let P : ℕ → Prop :=
+--     fun y =>
+--       ∃ (x : SubdivVertex V LG) (hx : origin x = Sum.inr e)
+--         (x' : SubdivVertex V LG) (hx' : origin x' = Sum.inr e),
+--         ¬is_outer LG x ∧
+--         ¬is_outer LG x' ∧
+--         x ≠ x' ∧
+--         max (eE_sp.dist v x)
+--             (eE_sp.dist v x') = y ∧
+--         l x = l x'
+--     have hnonempty : ∃ y : ℕ, P y := by
+--       refine ⟨max (eE_sp.dist v w)
+--             (eE_sp.dist v u), ?_⟩
+--       refine ⟨w, hw, u, hu, hwi, hui, hneq, rfl, h⟩
+--     classical
+--     let y := Nat.find hnonempty
+
+--     have hy : P y := Nat.find_spec hnonempty
+--     choose x hx x' hx' hx_outer hx'_outer hneq hdist hl using hy
+--     grind
+
+--   · simp at hd
+--     --maybe fully rewrite just using the fact that distance can be either 0, 1, 2
+--     -- and that implies issues regardless
+--     simp [labelling_is_dist_2_colouring] at hl1
+--     specialize hl1 w u
+--     let eE_sp : SimpleGraph (SubdivVertex V LG) := eE.spanningCoe
+--     have hsp: eE.dist ⟨w, heEw⟩ ⟨u, heEu⟩ = eE_sp.dist w u := by
+--       simp [eE_sp, eE]
+--       -- simp [SimpleGraph.dist, SimpleGraph.edist]
+--       sorry
+
+--     have h_le : eE_sp ≤ E := SimpleGraph.spanningCoe_induce_le E (X_sub e)
+--     have hr: eE_sp.Reachable w u := by sorry
+--     have hq := SimpleGraph.Reachable.dist_anti h_le hr
+--     rw [←hsp] at hq
+--     have hdd: E.dist w u ≤ 2 := by exact Nat.le_trans hq hd
+--     rw [←hE] at hl1
+--     apply hl1 at hdd
+--     apply hdd at hneq
+--     contradiction
+
+lemma unique_label_outer -- lemma 5.13
+ (LG : LabeledSimpleGraph V k) -- The graph
+ (l : SubdivVertex V LG → Fin k) -- The labelling
+ (hl1 : labelling_is_dist_2_colouring LG l) -- labelling is a dist 2 colouring
+ (r : ℕ∞) -- radius of a gball
+ (hr : 1 ≤ r)
+ (hl2 : labelling_is_edge_consistent LG l r) -- labelling is edge consistent
+ (e : LG.G.edgeSet)
+ (v : SubdivVertex V LG)
+ (hv : ∃ v' : V, origin v = Sum.inl v')
+ (w : SubdivVertex V LG)
+ (hw : ∃ e : LG.G.edgeSet, origin w = Sum.inr e)
+ (hwi: is_outer LG w)
+ (hgbw: w ∈ (GRBall LG v r).verts)
+ (w' : SubdivVertex V LG) -- potentiall inner vertex
+ (hw' : ∃ e : LG.G.edgeSet, origin w' = Sum.inr e)
+ (hui: is_outer LG w')
+ (hgbw': w' ∈ (GRBall LG v r).verts)
+ (hneq: w ≠ w')
+ : l w ≠ l w':= by
+  by_contra h
+  cases w
+  case old w =>
+    simp [origin] at hw
+  case mid e i j =>
+    cases w'
+    case old w' =>
+      simp [origin] at hw'
+    case mid e' i' j' =>
+      -- let el := LG.label e
+      -- let el' := LG.label e'
+
+      sorry
+
+
+
 
 
 
@@ -1817,47 +2477,3 @@ end SubdivVertex
 
 
 end LabeledSimpleGraph
-
-
-
--- variable (V : Type) (E : Type) (G : SimpleGraph V E)
--- variable (V' : Type) (E' : Type) (G' : SimpleGraph V' E')
-
--- structure EdgeLabeling (V : Type) (E : Type) (Γ : E → Type) where
---   graph : Graph V E
---   labeling :  (e : E) → Γ e
-
--- def Path (G : Graph V E) (v w : V) :=
---   {p : List V // p.head? = some v ∧ p.getLast? = some w ∧
---                   ∀ i, (hi : i.succ < p.length) →
---                   G.Adj (p.get ⟨i, by exact Nat.lt_of_succ_lt hi⟩)
--- (p.get ⟨i.succ, by assumption⟩)}
-
--- def IsPath {V E : Type} (G : Graph V E) (p : List V) (v w : V) : Prop :=
---   p.length > 0 ∧
---   p.head? = v ∧
---   p.getLast? = w ∧
---   ∀ i, (hi : i.succ < p.length) →
---                   G.Adj (p.get ⟨i, by exact Nat.lt_of_succ_lt hi⟩)
--- (p.get ⟨i.succ, by assumption⟩)
-
--- def pathLength {V : Type} (p : List V) : Nat :=
---   p.length - 1
-
--- noncomputable
--- def distance {V E : Type} [DecidableEq V]
---     (G : Graph V E) (v w : V) : Nat :=
---   if h : v = w then
---     0
---   else
---     -- set of lengths of paths from v to w
---     let lengths := {n : Nat | ∃ p, IsPath G p v w ∧ pathLength p = n}
---     -- pick the minimal one using Nat.find
---     Nat.find (by
---       -- need to prove lengths is nonempty
---       -- here we assume there is at least one path; otherwise distance is undefined
---       sorry
---     )
-
--- noncomputable def edist (u v : V) : ℕ∞ :=
---   ⨅ w : G.Walk u v, w.length
