@@ -2,7 +2,6 @@ import Mathlib.Combinatorics.Graph.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Combinatorics.Simplegraph.Walk
 import Mathlib.Combinatorics.SimpleGraph.Subgraph
 import Init.Prelude
 import Mathlib.Data.ENat.Basic
@@ -13,39 +12,23 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Order.MinMax
 import Mathlib.Tactic
 
-universe u
+/-! Distance lemmas for Spanning Coe -/
 
+universe u
 variable {V : Type u}
 
--- theorem length_induce
---  {V : Type u} {G : SimpleGraph V}
---  (s : Set V) {u v : V} (w : G.Walk u v)
---  (hw : ∀ x ∈ w.support, x ∈ s)
---  : (w.induce s hw).length = w.length := by
---   induction w <;> simp [*]
-
--- lemma adj_induce_eq_sp
---   (X : Set V)
---   (H : SimpleGraph X)
---   (G : SimpleGraph V)
---   (h : G = H.spanningCoe (s := X))
---   (v w : V)
---   (hv : v ∈ X)
---   (hw : w ∈ X)
---   : H.Adj ⟨v, hv⟩ ⟨w, hw⟩ = G.Adj v w := by
---   subst G
---   simp [SimpleGraph.spanningCoe]
---   tauto
-
--- lemma adj_span_in
---   (X : Set V)
---   (H : SimpleGraph X)
---   (G : SimpleGraph V)
---   (h : G = H.spanningCoe (s := X))
---   (v w : V)
---   (hadj : G.Adj v w)
---   : v ∈ X ∧ w ∈ X := by
---   sorry
+lemma adj_induce_eq_sp
+  (X : Set V)
+  (H : SimpleGraph X)
+  (G : SimpleGraph V)
+  (h : G = H.spanningCoe (s := X))
+  (v w : V)
+  (hv : v ∈ X)
+  (hw : w ∈ X)
+  : H.Adj ⟨v, hv⟩ ⟨w, hw⟩ = G.Adj v w := by
+  subst G
+  simp [SimpleGraph.spanningCoe]
+  grind only [SimpleGraph.Adj.ne, = SimpleGraph.map_adj']
 
 lemma walk_support_in_coe_in_subgraph
   (X : Set V)
@@ -56,7 +39,7 @@ lemma walk_support_in_coe_in_subgraph
     intro a a₁ p x hx
     induction hh : p.length generalizing a a₁ p with
     | zero =>
-      rw [←SimpleGraph.Walk.nil_iff_length_eq] at hh
+      rw [SimpleGraph.Walk.length_eq_zero_iff] at hh
       rw [SimpleGraph.Walk.nil_iff_support_eq] at hh
       have hh: x = a := by grind
       rw [hh]
@@ -83,8 +66,9 @@ lemma walk_support_in_coe_in_subgraph
         have hux: u ∈ X := by apply SimpleGraph.Subgraph.mem_of_adj_spanningCoe H hu'₂
         apply hi ⟨u, hux⟩ a₁ q htail hql
 
-#check Walk.ofSupport
-#check SimpleGraph.Walk.ofSupport
+#check SimpleGraph.Walk.transfer --didn't work types are different
+#check SimpleGraph.Walk.mapLe --didn't work types are different
+#check SimpleGraph.Walk.ofSupport --didn't work waaaay too complicated
 
 
 lemma walk_in_subgraph_eq_walk_in_coe
@@ -92,9 +76,28 @@ lemma walk_in_subgraph_eq_walk_in_coe
   (H : SimpleGraph X)
   (G : SimpleGraph V)
   (h : G = H.spanningCoe (s := X))
-  : ∀ (a a₁ : X) (p: H.Walk a a₁), ∃ (q: G.Walk a a₁), q.length = p.length := by
+  : ∀ (a a₁ : X) (p: H.Walk a a₁), ∃ (q: G.Walk (a : V) (a₁ : V)), q.length = p.length := by
   intro a a₁ p
-  let q':= SimpleGraph.Walk.ofSupport p.support
+  induction hh : p.length generalizing a a₁ p with
+  | zero =>
+    rw [SimpleGraph.Walk.length_eq_zero_iff] at hh
+    apply SimpleGraph.Walk.Nil.eq at hh
+    simp_all
+  | succ n hi =>
+    have hpnil: ¬p.Nil := by grind only [SimpleGraph.Walk.length_eq_zero_iff]
+    rw [SimpleGraph.Walk.not_nil_iff] at hpnil
+    rcases hpnil with ⟨u, hau, p', hp'⟩
+    have hhhh: p.length = p'.length + 1 := by
+      rw [hp']
+      apply SimpleGraph.Walk.length_cons
+    have hp'l: p'.length = n:= by grind only
+    specialize hi u a₁ p' hp'l
+    rcases hi with ⟨q', hq'⟩
+    have hgau: G.Adj (a : V) (u : V)  := by
+      rwa [adj_induce_eq_sp X H G h a u a.property u.property] at hau
+    use SimpleGraph.Walk.cons hgau q'
+    simp_all only [SimpleGraph.Walk.length_cons]
+
 
 lemma walk_in_coe_eq_walk_in_subgraph
   (X : Set V)
@@ -102,10 +105,36 @@ lemma walk_in_coe_eq_walk_in_subgraph
   (G : SimpleGraph V)
   (h : G = H.spanningCoe (s := X))
   : ∀ (a a₁ : X) (p: G.Walk a a₁), ∃ (q: H.Walk a a₁), q.length = p.length := by
-  sorry
+  intro a a₁ p
+  induction hh : p.length generalizing a a₁ p with
+  | zero =>
+    rw [SimpleGraph.Walk.length_eq_zero_iff] at hh
+    apply SimpleGraph.Walk.Nil.eq at hh
+    simp_all
+    grind only
+  | succ n hi =>
+    have hpnil: ¬p.Nil := by grind only [SimpleGraph.Walk.length_eq_zero_iff]
+    rw [SimpleGraph.Walk.not_nil_iff] at hpnil
+    rcases hpnil with ⟨u, hau, p', hp'⟩
+    have hhhh: p.length = p'.length + 1 := by
+      rw [hp']
+      apply SimpleGraph.Walk.length_cons
+    have hp'l: p'.length = n:= by grind only
+    have hpp': p'.support ⊆ p.support := by
+      rw [hp']
+      apply SimpleGraph.Walk.support_subset_support_cons p' hau
+    have hus': u ∈ p'.support := by exact SimpleGraph.Walk.start_mem_support p'
+    have hus: u ∈ p.support := by exact Multiset.mem_coe.mp (hpp' hus')
+    have hu: u ∈ X := by apply walk_support_in_coe_in_subgraph X H G h a a₁ p u hus
+    specialize hi ⟨u, hu⟩ a₁ p' hp'l
+    rcases hi with ⟨q', hq'⟩
+    have hhau: H.Adj a ⟨u, hu⟩  := by
+      rwa [←adj_induce_eq_sp X H G h a u a.property hu] at hau
+    use SimpleGraph.Walk.cons hhau q'
+    simp_all only [SimpleGraph.Walk.length_cons]
 
 /--
-This lemma claims that edist betwen vertices of a Subgraph is the same as in its SpanningCoe.
+This lemma claims that edist between vertices of a Subgraph is the same as in its SpanningCoe.
 -/
 lemma edist_induce_eq_sp
   (X : Set V)
@@ -144,47 +173,65 @@ lemma edist_induce_eq_sp
   rw [hSh, hSg, hSh_eq_Sg]
 
 
+#check SimpleGraph.Reachable.exists_isPath
+/--
+This lemma claims that reachability between vertices of a Subgraph is the same as in its SpanningCoe.
+-/
+lemma reachability_induce_eq_sp
+  (X : Set V)
+  (H : SimpleGraph X)
+  (G : SimpleGraph V)
+  (h : G = H.spanningCoe (s := X))
+  (v w : V)
+  (hv : v ∈ X)
+  (hw : w ∈ X)
+  : H.Reachable ⟨v, hv⟩ ⟨w, hw⟩ = G.Reachable v w := by
+  by_cases hrh: H.Reachable ⟨v, hv⟩ ⟨w, hw⟩
+  · simp_all
+    rw [SimpleGraph.reachable_iff_nonempty_univ] at hrh
+    rw [Set.nonempty_def] at hrh
+    rcases hrh with ⟨p, hp⟩
+    have hq: ∃ (q: G.Walk v w), q.length = p.length := by apply walk_in_subgraph_eq_walk_in_coe X H G h ⟨v, hv⟩ ⟨w, hw⟩ p
+    rcases hq with ⟨q, hl⟩
+    rw [←h]
+    apply SimpleGraph.Walk.reachable q
+  · simp_all
+    rw [←h]
+    by_contra
+    rw [SimpleGraph.reachable_iff_nonempty_univ] at this
+    rw [Set.nonempty_def] at this
+    rcases this with ⟨p, hp⟩
+    have hq: ∃ (q: H.Walk ⟨v, hv⟩ ⟨w, hw⟩), q.length = p.length := by apply walk_in_coe_eq_walk_in_subgraph X H G h ⟨v, hv⟩ ⟨w, hw⟩
+    rcases hq with ⟨q, hl⟩
+    have hrh': H.Reachable ⟨v, hv⟩ ⟨w, hw⟩ := by apply SimpleGraph.Walk.reachable q
+    trivial
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-  -- by_cases hr: G.Reachable v w
-  -- · -- Prove that if v w are reachable in G, then the edist in H is the same as in G
-  --   -- G contains all the edges in H and no more edges
-  --   -- So every walk in G is a walk in H
-  --   -- Because Adjacency us preserved
-  --   have hH: ∃ (p : G.Walk v w), ↑p.length = G.edist v w := by
-  --     exact SimpleGraph.Reachable.exists_walk_length_eq_edist hr
-  --   rcases hH with ⟨p, hp⟩
-
-  --   -- prove that all nodes of the walk p are in X
-  --   -- prove that walk p is a walk in H
-  --   let pv := p.support
-  --   have hh: ∀ x ∈ p.support, x ∈ X := by
-  --     sorry
-  --   let ph := p.induce X hh
-  --   have ha : SimpleGraph.induce X G = H := by
-  --     rw [h]
-  --     exact SimpleGraph.induce_spanningCoe
-  --   have hhh : H.edist ⟨v, hv⟩ ⟨w, hw⟩ ≤ ph.length := by
-  --     rw [←ha]
-  --     exact SimpleGraph.Walk.edist_le ph
-  --   have hpp: p.length = ph.length := by sorry --exact Eq.symm (length_induce X p hh)
-  --   rw [←hpp, hp] at hhh
-  --   have h2: G.edist v w ≤ H.edist ⟨v, hv⟩ ⟨w, hw⟩ := by sorry
-  --   grind
-  -- · sorry
+/--
+This lemma claims that dist between vertices of a Subgraph is the same as in its SpanningCoe.
+-/
+lemma dist_induce_eq_sp
+  (X : Set V)
+  (H : SimpleGraph X)
+  (G : SimpleGraph V)
+  (h : G = H.spanningCoe (s := X))
+  (v w : V)
+  (hv : v ∈ X)
+  (hw : w ∈ X)
+  : H.dist ⟨v, hv⟩ ⟨w, hw⟩ = G.dist v w := by
+  by_cases hrh: H.Reachable ⟨v, hv⟩ ⟨w, hw⟩
+  · have hrg: G.Reachable v w := by rwa [←reachability_induce_eq_sp X H G h v w hv hw]
+    have hd: (H.dist ⟨v, hv⟩ ⟨w, hw⟩  : ℕ∞) = (G.dist v w : ℕ∞) := by
+      calc
+        H.dist ⟨v, hv⟩ ⟨w, hw⟩ = H.edist ⟨v, hv⟩ ⟨w, hw⟩
+          := SimpleGraph.Reachable.coe_dist_eq_edist hrh
+        _ = G.edist v w := edist_induce_eq_sp X H G h v w hv hw
+        _ = G.dist v w := (SimpleGraph.Reachable.coe_dist_eq_edist hrg).symm
+    rwa [←ENat.natCast_inj]
+  · have hrg: ¬G.Reachable v w := by rwa [←reachability_induce_eq_sp X H G h v w hv hw]
+    rw [SimpleGraph.dist_eq_zero_of_not_reachable, SimpleGraph.dist_eq_zero_of_not_reachable hrg]
+    trivial

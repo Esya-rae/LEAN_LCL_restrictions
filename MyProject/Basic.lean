@@ -11,7 +11,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Order.MinMax
 import MyProject.Induced_graph
 
-set_option linter.style.emptyLine false
+--set_option linter.style.emptyLine false
 universe u
 
 structure LabeledSimpleGraph (V : Type u) (k : ℕ) where
@@ -25,7 +25,7 @@ namespace LabeledSimpleGraph
 variable {V : Type u} {k : ℕ} (LG : LabeledSimpleGraph V k)
 
 def edgeLabel {u v : V} (h : LG.G.Adj u v) : Fin k :=
-  LG.label ⟨Sym2.mk (u, v),
+  LG.label ⟨s(u, v),
     by
       -- show that `{u,v}` is an element of the edgeSet
       classical
@@ -388,7 +388,6 @@ lemma gadget_vertex_degree_is_3_1
     c ∈ (expandGraph LG).neighborSet x ∧
     a ≠ b ∧ b ≠ c ∧ a ≠ c ∧
     ∀ y, y ∈ (expandGraph LG).neighborSet x → y = a ∨ y = b ∨ y = c := by
-
   simp [expandGraph]
   rw [hx]
   let a := SubdivVertex.mid e' i' 0
@@ -2126,96 +2125,88 @@ lemma inner_dist_g2_original_dist_dif_g2
 def X_sub (e : LG.G.edgeSet) : Set (SubdivVertex V LG) :=
     { x | x.origin = Sum.inr e ∨ ∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val }
 
-@[simp]
-theorem length_induce
- {V : Type u} {G : SimpleGraph V}
- (s : Set V) {u v : V} (w : G.Walk u v)
- (hw : ∀ x ∈ w.support, x ∈ s)
- : (w.induce s hw).length = w.length := by
-  induction w <;> simp [*]
+-- @[simp]
+-- theorem length_induce
+--  {V : Type u} {G : SimpleGraph V}
+--  (s : Set V) {u v : V} (w : G.Walk u v)
+--  (hw : ∀ x ∈ w.support, x ∈ s)
+--  : (w.induce s hw).length = w.length := by
+--   induction w <;> simp [*]
 
-lemma adj_induce_eq_sp
-  (X : Set V)
-  (H : SimpleGraph X)
-  (G : SimpleGraph V)
-  (h : G = H.spanningCoe (s := X))
-  (v w : V)
-  (hv : v ∈ X)
-  (hw : w ∈ X)
-  : H.Adj ⟨v, hv⟩ ⟨w, hw⟩ = G.Adj v w := by
-  subst G
-  simp [SimpleGraph.spanningCoe]
-  tauto
+-- lemma adj_induce_eq_sp
+--   (X : Set V)
+--   (H : SimpleGraph X)
+--   (G : SimpleGraph V)
+--   (h : G = H.spanningCoe (s := X))
+--   (v w : V)
+--   (hv : v ∈ X)
+--   (hw : w ∈ X)
+--   : H.Adj ⟨v, hv⟩ ⟨w, hw⟩ = G.Adj v w := by
+--   subst G
+--   simp [SimpleGraph.spanningCoe]
+--   tauto
 
-lemma adj_span_in
-  (X : Set V)
-  (H : SimpleGraph X)
-  (G : SimpleGraph V)
-  (h : G = H.spanningCoe (s := X))
-  (v w : V)
-  (hadj : G.Adj v w)
-  : v ∈ X ∧ w ∈ X := by
-  sorry
-
-
-lemma edist_induce_eq_sp
-  (X : Set V)
-  (H : SimpleGraph X)
-  (G : SimpleGraph V)
-  (h : G = H.spanningCoe (s := X))
-  (v w : V)
-  (hv : v ∈ X)
-  (hw : w ∈ X)
-  : H.edist ⟨v, hv⟩ ⟨w, hw⟩ = G.edist v w := by
-  by_cases hr: G.Reachable v w
-  · -- Prove that if v w are reachable in G, then the edist in H is the same as in G
-    -- G contains all the edges in H and no more edges
-    -- So every walk in G is a walk in H
-    -- Because Adjacency us preserved
-    have hH: ∃ (p : G.Walk v w), ↑p.length = G.edist v w := by
-      exact SimpleGraph.Reachable.exists_walk_length_eq_edist hr
-    rcases hH with ⟨p, hp⟩
-    -- prove that all nodes of the walk p are in X
-    -- prove that walk p is a walk in H
-    let pv := p.support
-    have hh: ∀ x ∈ p.support, x ∈ X := by
-      sorry
-    let ph := p.induce X hh
-    have ha : SimpleGraph.induce X G = H := by
-      rw [h]
-      exact SimpleGraph.induce_spanningCoe
-    have hhh : H.edist ⟨v, hv⟩ ⟨w, hw⟩ ≤ ph.length := by
-      rw [←ha]
-      exact SimpleGraph.Walk.edist_le ph
-    have hpp: p.length = ph.length := by exact Eq.symm (length_induce X p hh)
-    rw [←hpp, hp] at hhh
-    have h2: G.edist v w ≤ H.edist ⟨v, hv⟩ ⟨w, hw⟩ := by sorry
-    grind
-  · sorry
+-- lemma adj_span_in
+--   (X : Set V)
+--   (H : SimpleGraph X)
+--   (G : SimpleGraph V)
+--   (h : G = H.spanningCoe (s := X))
+--   (v w : V)
+--   (hadj : G.Adj v w)
+--   : v ∈ X ∧ w ∈ X := by
+--   sorry
 
 
-lemma edist_induce_eq_sp_2
-  (G: SimpleGraph V)
-  (X: Set V)
-  {eE eE_sp}
-  (heE: eE = SimpleGraph.induce X G)
-  (heE_sp: eE_sp = eE.spanningCoe)
-  (v w : V)
-  (hv: v ∈ X)
-  (hw: w ∈ X)
-  : eE.edist ⟨v, hv⟩ ⟨w, hw⟩ = eE_sp.edist v w := by
-  -- Induced graph is a subgraph of the original graph on Set X
-  -- Spanning Coe is subgraph that contains only the edges of eE
-  simp [SimpleGraph.edist, ]
-  sorry
+-- lemma edist_induce_eq_sp
+--   (X : Set V)
+--   (H : SimpleGraph X)
+--   (G : SimpleGraph V)
+--   (h : G = H.spanningCoe (s := X))
+--   (v w : V)
+--   (hv : v ∈ X)
+--   (hw : w ∈ X)
+--   : H.edist ⟨v, hv⟩ ⟨w, hw⟩ = G.edist v w := by
+--   by_cases hr: G.Reachable v w
+--   · -- Prove that if v w are reachable in G, then the edist in H is the same as in G
+--     -- G contains all the edges in H and no more edges
+--     -- So every walk in G is a walk in H
+--     -- Because Adjacency us preserved
+--     have hH: ∃ (p : G.Walk v w), ↑p.length = G.edist v w := by
+--       exact SimpleGraph.Reachable.exists_walk_length_eq_edist hr
+--     rcases hH with ⟨p, hp⟩
+--     -- prove that all nodes of the walk p are in X
+--     -- prove that walk p is a walk in H
+--     let pv := p.support
+--     have hh: ∀ x ∈ p.support, x ∈ X := by
+--       sorry
+--     let ph := p.induce X hh
+--     have ha : SimpleGraph.induce X G = H := by
+--       rw [h]
+--       exact SimpleGraph.induce_spanningCoe
+--     have hhh : H.edist ⟨v, hv⟩ ⟨w, hw⟩ ≤ ph.length := by
+--       rw [←ha]
+--       exact SimpleGraph.Walk.edist_le ph
+--     have hpp: p.length = ph.length := by exact Eq.symm (length_induce X p hh)
+--     rw [←hpp, hp] at hhh
+--     have h2: G.edist v w ≤ H.edist ⟨v, hv⟩ ⟨w, hw⟩ := by sorry
+--     grind
+--   · sorry
 
 
-
-
-
-
-
-
+-- lemma edist_induce_eq_sp_2
+--   (G: SimpleGraph V)
+--   (X: Set V)
+--   {eE eE_sp}
+--   (heE: eE = SimpleGraph.induce X G)
+--   (heE_sp: eE_sp = eE.spanningCoe)
+--   (v w : V)
+--   (hv: v ∈ X)
+--   (hw: w ∈ X)
+--   : eE.edist ⟨v, hv⟩ ⟨w, hw⟩ = eE_sp.edist v w := by
+--   -- Induced graph is a subgraph of the original graph on Set X
+--   -- Spanning Coe is subgraph that contains only the edges of eE
+--   simp [SimpleGraph.edist, ]
+--   sorry
 
 
 
