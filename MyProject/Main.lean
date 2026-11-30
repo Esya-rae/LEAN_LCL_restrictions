@@ -836,7 +836,7 @@ lemma same_edge_unique_label_inner -- lemma 5.12
   let E:= expandGraph LG
   have hE : E = expandGraph LG := by rfl
 
-  let eE := E.induce (X_sub e)
+  let eE := E.induce (X_sub LG e)
 
   have heEw : w ∈ { x : SubdivVertex V LG |
     x.origin = Sum.inr e ∨  (∃ v' : V, origin x = Sum.inl v' ∧ v' ∈ e.val)} := by
@@ -900,7 +900,7 @@ lemma same_edge_unique_label_inner -- lemma 5.12
 
       -- Clean up coercions
       -- simpa using hdist
-    have h_le : eE_sp ≤ E := SimpleGraph.spanningCoe_induce_le E (X_sub e)
+    have h_le : eE_sp ≤ E := SimpleGraph.spanningCoe_induce_le E (X_sub LG e)
     have hq := SimpleGraph.Reachable.dist_anti h_le hr
     rw [←hsp] at hq
     have hdd: E.dist w u ≤ 2 := by exact Nat.le_trans hq hd
